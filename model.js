@@ -3,14 +3,15 @@ import {freshCat,validCat,chooseCat,advanceCat} from './neighbor.js';
 import {cleanShopName} from './keepsake.js';
 import {FACINGS} from './orientation.js';
 import {newVisit,advanceVisit,visitVisual,validVisit} from './visit.js';
+import {freshRegulars,validRegulars,tickReturns,pickRegular,attachRegular,arrivalLine,rememberSale,promiseReturn,lookUnlockLines} from './regulars.js';
 import {freshEconomy,purchase,upgrade,buyFlowerStand,validateEconomy,inventoryValue} from './economy.js';
 export const SAVE_KEY='guichi-neighborhood:g18:shop:20261124:v1';
 export const PRODUCTS={tea:{name:'桂花清茶',short:'清茶',material:'leaf',cost:2,yield:3,duration:2.4,color:'#6f8972'},cake:{name:'米香小饼',short:'米饼',material:'rice',cost:3,yield:3,duration:3.5,color:'#ce924e'}};
 export const STATIONS={bench:{x:525,y:385},supply:{x:270,y:510},table:{x:810,y:460}};
-export function fresh(){return {version:6,economy:freshEconomy(),materials:{leaf:8,rice:9},stock:{tea:0,cake:0},shelf:{tea:0,cake:0},craft:null,order:null,served:0,cups:0,plates:0,takeaways:0,decor:'plants',records:[],player:{x:540,y:480,facing:'up'},selected:'tea',reception:'auto',shopName:'邻里小铺',cat:freshCat(),market:freshMarket()};}
+export function fresh(){return {version:6,economy:freshEconomy(),materials:{leaf:8,rice:9},stock:{tea:0,cake:0},shelf:{tea:0,cake:0},craft:null,order:null,served:0,cups:0,plates:0,takeaways:0,decor:'plants',records:[],player:{x:540,y:480,facing:'up'},selected:'tea',reception:'auto',shopName:'邻里小铺',cat:freshCat(),market:freshMarket(),regulars:freshRegulars()};}
 export function validate(s){
  if(!s||s.version!==6)throw Error('存档版本不兼容');
- validateEconomy(s.economy);if(s.market!==undefined&&!validMarket(s.market))throw Error('街口茶篮存档无效');if(s.cat!==undefined&&!validCat(s.cat))throw Error('街坊猫存档无效');
+ validateEconomy(s.economy);if(s.market!==undefined&&!validMarket(s.market))throw Error('街口茶篮存档无效');if(s.cat!==undefined&&!validCat(s.cat))throw Error('街坊猫存档无效');if(s.regulars!==undefined&&!validRegulars(s.regulars))throw Error('熟客记忆存档无效');if(!s.regulars)s.regulars=freshRegulars();
  const n=x=>Number.isFinite(x)&&x>=0&&x<=1e7; const whole=x=>n(x)&&Number.isInteger(x);
  for(const [k,keys] of [['materials',['leaf','rice']],['stock',['tea','cake']],['shelf',['tea','cake']]])if(!s[k]||keys.some(key=>!whole(s[k][key])))throw Error('存档数量无效');
  for(const k of ['served','cups','plates','takeaways'])if(!whole(s[k]))throw Error('存档记录无效');
@@ -64,8 +65,8 @@ export function act(s,type,arg){
 export function tick(s,dt,date=()=>new Date().toLocaleString('zh-CN')){
  const events=[];dt=Math.max(0,Math.min(dt,.1));
  if(s.craft){s.craft.elapsed+=dt;if(s.craft.elapsed>=PRODUCTS[s.craft.product].duration){const k=s.craft.product,auto=s.craft.autoShelf,toMarket=s.craft.marketPack;s.stock[k]+=PRODUCTS[k].yield;s.craft=null;if(toMarket){events.push(packMarket(s,k));}else if(auto&&s.shelf[k]<3){s.stock[k]--;s.shelf[k]++;events.push(PRODUCTS[k].name+'做好并上架 1 份，其余成品留在库存。');}else events.push(PRODUCTS[k].name+'做好了，得到 3 份'+(auto?'；货架已备好，成品全部保留。':''));}}
- if(!s.order&&!s.market?.active&&!s.market?.cargo.tea&&!s.market?.cargo.cake){const k=s.shelf[s.selected]>0?s.selected:['tea','cake'].find(k=>s.shelf[k]>0);if(k)s.order=newVisit(k,s.served+1,s.reception);}
- events.push(...advanceVisit(s,dt,date));events.push(...advanceCat(s,dt));
+ tickReturns(s,dt);let hello=null;if(!s.order&&!s.market?.active&&!s.market?.cargo.tea&&!s.market?.cargo.cake){const picked=pickRegular(s,k=>s.shelf[k]||0);if(picked.product){s.order=attachRegular(newVisit(picked.product,s.served+1,s.reception),s,picked);hello=arrivalLine(s.order);}}
+ const visiting=s.order,was=visiting?.delivered,beforeUnits=s.economy?.units||0,beforeSales=s.economy?.sales||0;events.push(...advanceVisit(s,dt,date));if(hello)events.unshift(hello);if(visiting&&!was&&visiting.delivered){const record=s.records[0];if(record&&visiting.guestName)record.guestName=visiting.guestName;events.push(...rememberSale(s,visiting));events.push(...lookUnlockLines({units:beforeUnits,sales:beforeSales},s.economy));}if(visiting&&!s.order){const bye=promiseReturn(s,visiting);if(bye)events.push(bye);}events.push(...advanceCat(s,dt));
  return events;
 }
 export function npcPosition(o){const v=visitVisual(o);return v?{x:v.x,y:v.y}:null;}
