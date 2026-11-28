@@ -1,0 +1,1601 @@
+{
+  "type": "FeatureCollection",
+  "bbox": [
+    117.48,
+    30.655,
+    117.485,
+    30.66
+  ],
+  "license": "ODbL-1.0",
+  "license_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "attribution": "© OpenStreetMap contributors",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "way/61578896",
+      "geometry": {
+        "type": "MultiLineString",
+        "coordinates": [
+          [
+            [
+              117.4823385843,
+              30.655
+            ],
+            [
+              117.4824691,
+              30.6566183
+            ],
+            [
+              117.4824818,
+              30.6567755
+            ],
+            [
+              117.4826127,
+              30.6587753
+            ],
+            [
+              117.482588,
+              30.6589767
+            ],
+            [
+              117.4824771,
+              30.6592099
+            ],
+            [
+              117.4823292,
+              30.6594114
+            ],
+            [
+              117.4818261287,
+              30.66
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "osm_type": "way",
+        "osm_id": 61578896,
+        "version": 12,
+        "edited_at_utc": "2022-06-01T14:35:25Z",
+        "edited_at_shanghai": "2022-06-01T22:35:25+08:00",
+        "timestamp_meaning": "OSM object edit time, NOT collection/survey time",
+        "surveyed_at": null,
+        "field_verified_at": null,
+        "tags": {
+          "highway": "primary",
+          "name": "长江中路",
+          "oneway": "yes"
+        },
+        "source_node_ids": [
+          430715319,
+          3417259139,
+          9788518517,
+          4013769547,
+          5326302536,
+          430715356,
+          3358036191,
+          3358036190,
+          3358036189,
+          3358036188,
+          7624935746,
+          3358036187,
+          3357971989
+        ],
+        "vertices": [
+          [
+            {
+              "node_id": null,
+              "source_segment_node_ids": [
+                4013769547,
+                5326302536
+              ],
+              "interpolated": true
+            },
+            {
+              "node_id": 5326302536,
+              "source_segment_node_ids": [
+                4013769547,
+                5326302536
+              ],
+              "interpolated": false
+            },
+            {
+              "node_id": 430715356,
+              "source_segment_node_ids": [
+                5326302536,
+                430715356
+              ],
+              "interpolated": false
+            },
+            {
+              "node_id": 3358036191,
+              "source_segment_node_ids": [
+                430715356,
+                3358036191
+              ],
+              "interpolated": false
+            },
+            {
+              "node_id": 3358036190,
+              "source_segment_node_ids": [
+                3358036191,
+                3358036190
+              ],
+              "interpolated": false
+            },
+            {
+              "node_id": 3358036189,
+              "source_segment_node_ids": [
+                3358036190,
+                3358036189
+              ],
+              "interpolated": false
+            },
+            {
+              "node_id": 3358036188,
+              "source_segment_node_ids": [
+                3358036189,
+                3358036188
+              ],
+              "interpolated": false
+            },
+            {
+              "node_id": null,
+              "source_segment_node_ids": [
+                3358036188,
+                7624935746
+              ],
+              "interpolated": true
+            }
+          ]
+        ],
+        "local_m": [
+          [
+            [
+              224.1333,
+              0.0
+            ],
+            [
+              236.6421,
+              179.4106
+            ],
+            [
+              237.8593,
+              196.8384
+            ],
+            [
+              250.4049,
+              418.5435
+            ],
+            [
+              248.0376,
+              440.8714
+            ],
+            [
+              237.4088,
+              466.7248
+            ],
+            [
+              223.2339,
+              489.0639
+            ],
+            [
+              175.0188,
+              554.3182
+            ]
+          ]
+        ],
+        "length_m_in_clip": 577.374
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/328979312",
+      "geometry": {
+        "type": "MultiLineString",
+        "coordinates": [
+          [
+            [
+              117.485,
+              30.6567710685
+            ],
+            [
+              117.484817,
+              30.6567714
+            ],
+            [
+              117.4824818,
+              30.6567755
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "osm_type": "way",
+        "osm_id": 328979312,
+        "version": 13,
+        "edited_at_utc": "2020-07-31T01:28:47Z",
+        "edited_at_shanghai": "2020-07-31T09:28:47+08:00",
+        "timestamp_meaning": "OSM object edit time, NOT collection/survey time",
+        "surveyed_at": null,
+        "field_verified_at": null,
+        "tags": {
+          "highway": "primary",
+          "name": "秋浦中路",
+          "oneway": "yes"
+        },
+        "source_node_ids": [
+          3958246947,
+          7624935798,
+          727747066,
+          3958226578,
+          4013769571,
+          7624935774,
+          430715356
+        ],
+        "vertices": [
+          [
+            {
+              "node_id": null,
+              "source_segment_node_ids": [
+                4013769571,
+                7624935774
+              ],
+              "interpolated": true
+            },
+            {
+              "node_id": 7624935774,
+              "source_segment_node_ids": [
+                4013769571,
+                7624935774
+              ],
+              "interpolated": false
+            },
+            {
+              "node_id": 430715356,
+              "source_segment_node_ids": [
+                7624935774,
+                430715356
+              ],
+              "interpolated": false
+            }
+          ]
+        ],
+        "local_m": [
+          [
+            [
+              479.2071,
+              196.3471
+            ],
+            [
+              461.6682,
+              196.3839
+            ],
+            [
+              237.8593,
+              196.8384
+            ]
+          ]
+        ],
+        "length_m_in_clip": 241.348
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/328986179",
+      "geometry": {
+        "type": "MultiLineString",
+        "coordinates": [
+          [
+            [
+              117.4824818,
+              30.6567755
+            ],
+            [
+              117.4823674,
+              30.6567591
+            ],
+            [
+              117.48,
+              30.656698924
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "osm_type": "way",
+        "osm_id": 328986179,
+        "version": 12,
+        "edited_at_utc": "2024-10-08T12:52:43Z",
+        "edited_at_shanghai": "2024-10-08T20:52:43+08:00",
+        "timestamp_meaning": "OSM object edit time, NOT collection/survey time",
+        "surveyed_at": null,
+        "field_verified_at": null,
+        "tags": {
+          "highway": "secondary",
+          "name": "秋浦西路",
+          "oneway": "yes"
+        },
+        "source_node_ids": [
+          430715356,
+          4236313173,
+          4236275478,
+          5326302438,
+          3358042310,
+          3958275342,
+          3358042311,
+          3358042312,
+          3358042313,
+          3358042314,
+          3358042315,
+          3358042316,
+          3358042317,
+          3358042318,
+          3358042319,
+          3358042320,
+          3358042321,
+          3417234602,
+          12234956939,
+          12234956970
+        ],
+        "vertices": [
+          [
+            {
+              "node_id": 430715356,
+              "source_segment_node_ids": [
+                430715356,
+                4236313173
+              ],
+              "interpolated": false
+            },
+            {
+              "node_id": 4236313173,
+              "source_segment_node_ids": [
+                430715356,
+                4236313173
+              ],
+              "interpolated": false
+            },
+            {
+              "node_id": null,
+              "source_segment_node_ids": [
+                4236313173,
+                4236275478
+              ],
+              "interpolated": true
+            }
+          ]
+        ],
+        "local_m": [
+          [
+            [
+              237.8593,
+              196.8384
+            ],
+            [
+              226.895,
+              195.0202
+            ],
+            [
+              0.0,
+              188.3489
+            ]
+          ]
+        ],
+        "length_m_in_clip": 238.107
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/392621750",
+      "geometry": {
+        "type": "MultiLineString",
+        "coordinates": [
+          [
+            [
+              117.482588,
+              30.6589767
+            ],
+            [
+              117.4838562,
+              30.6594599
+            ],
+            [
+              117.4840262,
+              30.6595247
+            ],
+            [
+              117.4849161,
+              30.6598638
+            ],
+            [
+              117.485,
+              30.6598957773
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "osm_type": "way",
+        "osm_id": 392621750,
+        "version": 3,
+        "edited_at_utc": "2020-06-16T07:06:12Z",
+        "edited_at_shanghai": "2020-06-16T15:06:12+08:00",
+        "timestamp_meaning": "OSM object edit time, NOT collection/survey time",
+        "surveyed_at": null,
+        "field_verified_at": null,
+        "tags": {
+          "highway": "residential",
+          "name": "池阳路"
+        },
+        "source_node_ids": [
+          3358036190,
+          7624935766,
+          7624935751,
+          7624935765,
+          3958226584
+        ],
+        "vertices": [
+          [
+            {
+              "node_id": 3358036190,
+              "source_segment_node_ids": [
+                3358036190,
+                7624935766
+              ],
+              "interpolated": false
+            },
+            {
+              "node_id": 7624935766,
+              "source_segment_node_ids": [
+                3358036190,
+                7624935766
+              ],
+              "interpolated": false
+            },
+            {
+              "node_id": 7624935751,
+              "source_segment_node_ids": [
+                7624935766,
+                7624935751
+              ],
+              "interpolated": false
+            },
+            {
+              "node_id": 7624935765,
+              "source_segment_node_ids": [
+                7624935751,
+                7624935765
+              ],
+              "interpolated": false
+            },
+            {
+              "node_id": null,
+              "source_segment_node_ids": [
+                7624935765,
+                3958226584
+              ],
+              "interpolated": true
+            }
+          ]
+        ],
+        "local_m": [
+          [
+            [
+              248.0376,
+              440.8714
+            ],
+            [
+              369.5837,
+              494.4407
+            ],
+            [
+              385.8768,
+              501.6247
+            ],
+            [
+              471.166,
+              539.2186
+            ],
+            [
+              479.2071,
+              542.7637
+            ]
+          ]
+        ],
+        "length_m_in_clip": 252.629
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/424164858",
+      "geometry": {
+        "type": "MultiLineString",
+        "coordinates": [
+          [
+            [
+              117.4816685507,
+              30.66
+            ],
+            [
+              117.4822299,
+              30.6593571
+            ],
+            [
+              117.4823712,
+              30.6591646
+            ],
+            [
+              117.4824733,
+              30.6589499
+            ],
+            [
+              117.4824957,
+              30.6587671
+            ],
+            [
+              117.4823674,
+              30.6567591
+            ],
+            [
+              117.4823563,
+              30.6566189
+            ],
+            [
+              117.4822275504,
+              30.655
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "osm_type": "way",
+        "osm_id": 424164858,
+        "version": 9,
+        "edited_at_utc": "2026-05-02T13:15:32Z",
+        "edited_at_shanghai": "2026-05-02T21:15:32+08:00",
+        "timestamp_meaning": "OSM object edit time, NOT collection/survey time",
+        "surveyed_at": null,
+        "field_verified_at": null,
+        "tags": {
+          "highway": "primary",
+          "name": "长江中路",
+          "oneway": "yes"
+        },
+        "source_node_ids": [
+          4236313163,
+          7624935670,
+          4236313169,
+          4236313320,
+          4236313303,
+          4236313186,
+          4236313291,
+          4236313173,
+          7771589584,
+          13786988605,
+          4236313317
+        ],
+        "vertices": [
+          [
+            {
+              "node_id": null,
+              "source_segment_node_ids": [
+                4236313169,
+                4236313320
+              ],
+              "interpolated": true
+            },
+            {
+              "node_id": 4236313320,
+              "source_segment_node_ids": [
+                4236313169,
+                4236313320
+              ],
+              "interpolated": false
+            },
+            {
+              "node_id": 4236313303,
+              "source_segment_node_ids": [
+                4236313320,
+                4236313303
+              ],
+              "interpolated": false
+            },
+            {
+              "node_id": 4236313186,
+              "source_segment_node_ids": [
+                4236313303,
+                4236313186
+              ],
+              "interpolated": false
+            },
+            {
+              "node_id": 4236313291,
+              "source_segment_node_ids": [
+                4236313186,
+                4236313291
+              ],
+              "interpolated": false
+            },
+            {
+              "node_id": 4236313173,
+              "source_segment_node_ids": [
+                4236313291,
+                4236313173
+              ],
+              "interpolated": false
+            },
+            {
+              "node_id": 7771589584,
+              "source_segment_node_ids": [
+                4236313173,
+                7771589584
+              ],
+              "interpolated": false
+            },
+            {
+              "node_id": null,
+              "source_segment_node_ids": [
+                7771589584,
+                13786988605
+              ],
+              "interpolated": true
+            }
+          ]
+        ],
+        "local_m": [
+          [
+            [
+              159.9163,
+              554.3182
+            ],
+            [
+              213.7168,
+              483.044
+            ],
+            [
+              227.2592,
+              461.7027
+            ],
+            [
+              237.0446,
+              437.9003
+            ],
+            [
+              239.1915,
+              417.6344
+            ],
+            [
+              226.895,
+              195.0202
+            ],
+            [
+              225.8312,
+              179.4771
+            ],
+            [
+              213.4916,
+              0.0
+            ]
+          ]
+        ],
+        "length_m_in_clip": 579.124
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/551522182",
+      "geometry": {
+        "type": "MultiLineString",
+        "coordinates": [
+          [
+            [
+              117.48,
+              30.6565741206
+            ],
+            [
+              117.4823563,
+              30.6566189
+            ],
+            [
+              117.4824691,
+              30.6566183
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "osm_type": "way",
+        "osm_id": 551522182,
+        "version": 6,
+        "edited_at_utc": "2024-10-08T12:52:43Z",
+        "edited_at_shanghai": "2024-10-08T20:52:43+08:00",
+        "timestamp_meaning": "OSM object edit time, NOT collection/survey time",
+        "surveyed_at": null,
+        "field_verified_at": null,
+        "tags": {
+          "highway": "secondary",
+          "name": "秋浦西路",
+          "oneway": "yes"
+        },
+        "source_node_ids": [
+          12234956972,
+          12234956938,
+          3417234518,
+          5326301115,
+          5326302424,
+          5326302408,
+          7281231239,
+          5326302511,
+          5326302346,
+          5326302406,
+          5326302398,
+          5326302374,
+          5326302437,
+          5326302405,
+          5326302393,
+          5326302370,
+          7624935821,
+          5326302328,
+          5326302375,
+          5326302446,
+          5326302420,
+          7624935801,
+          7771589584,
+          5326302536
+        ],
+        "vertices": [
+          [
+            {
+              "node_id": null,
+              "source_segment_node_ids": [
+                7624935801,
+                7771589584
+              ],
+              "interpolated": true
+            },
+            {
+              "node_id": 7771589584,
+              "source_segment_node_ids": [
+                7624935801,
+                7771589584
+              ],
+              "interpolated": false
+            },
+            {
+              "node_id": 5326302536,
+              "source_segment_node_ids": [
+                7771589584,
+                5326302536
+              ],
+              "interpolated": false
+            }
+          ]
+        ],
+        "local_m": [
+          [
+            [
+              0.0,
+              174.5127
+            ],
+            [
+              225.8312,
+              179.4771
+            ],
+            [
+              236.6421,
+              179.4106
+            ]
+          ]
+        ],
+        "length_m_in_clip": 236.697
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/551522194",
+      "geometry": {
+        "type": "MultiLineString",
+        "coordinates": [
+          [
+            [
+              117.4824691,
+              30.6566183
+            ],
+            [
+              117.4848188,
+              30.6566243
+            ],
+            [
+              117.485,
+              30.6566247682
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "osm_type": "way",
+        "osm_id": 551522194,
+        "version": 6,
+        "edited_at_utc": "2020-07-31T01:28:47Z",
+        "edited_at_shanghai": "2020-07-31T09:28:47+08:00",
+        "timestamp_meaning": "OSM object edit time, NOT collection/survey time",
+        "surveyed_at": null,
+        "field_verified_at": null,
+        "tags": {
+          "highway": "primary",
+          "name": "秋浦中路",
+          "oneway": "yes"
+        },
+        "source_node_ids": [
+          5326302536,
+          7624935792,
+          5326302441,
+          5326302494,
+          5326302388,
+          5326302479,
+          7624935781,
+          5326302434
+        ],
+        "vertices": [
+          [
+            {
+              "node_id": 5326302536,
+              "source_segment_node_ids": [
+                5326302536,
+                7624935792
+              ],
+              "interpolated": false
+            },
+            {
+              "node_id": 7624935792,
+              "source_segment_node_ids": [
+                5326302536,
+                7624935792
+              ],
+              "interpolated": false
+            },
+            {
+              "node_id": null,
+              "source_segment_node_ids": [
+                7624935792,
+                5326302441
+              ],
+              "interpolated": true
+            }
+          ]
+        ],
+        "local_m": [
+          [
+            [
+              236.6421,
+              179.4106
+            ],
+            [
+              461.8407,
+              180.0758
+            ],
+            [
+              479.2071,
+              180.1277
+            ]
+          ]
+        ],
+        "length_m_in_clip": 242.566
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/816407771",
+      "geometry": {
+        "type": "MultiLineString",
+        "coordinates": [
+          [
+            [
+              117.4837453898,
+              30.66
+            ],
+            [
+              117.4840262,
+              30.6595247
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "osm_type": "way",
+        "osm_id": 816407771,
+        "version": 2,
+        "edited_at_utc": "2025-10-07T05:38:32Z",
+        "edited_at_shanghai": "2025-10-07T13:38:32+08:00",
+        "timestamp_meaning": "OSM object edit time, NOT collection/survey time",
+        "surveyed_at": null,
+        "field_verified_at": null,
+        "tags": {
+          "highway": "service",
+          "name": "天池路"
+        },
+        "source_node_ids": [
+          7624935748,
+          13200084549,
+          7624935749,
+          7624935750,
+          7624935751
+        ],
+        "vertices": [
+          [
+            {
+              "node_id": null,
+              "source_segment_node_ids": [
+                7624935750,
+                7624935751
+              ],
+              "interpolated": true
+            },
+            {
+              "node_id": 7624935751,
+              "source_segment_node_ids": [
+                7624935750,
+                7624935751
+              ],
+              "interpolated": false
+            }
+          ]
+        ],
+        "local_m": [
+          [
+            [
+              358.9635,
+              554.3182
+            ],
+            [
+              385.8768,
+              501.6247
+            ]
+          ]
+        ],
+        "length_m_in_clip": 59.169
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/816407772",
+      "geometry": {
+        "type": "MultiLineString",
+        "coordinates": [
+          [
+            [
+              117.4848506484,
+              30.66
+            ],
+            [
+              117.4848928,
+              30.6599171
+            ],
+            [
+              117.4849161,
+              30.6598638
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "osm_type": "way",
+        "osm_id": 816407772,
+        "version": 1,
+        "edited_at_utc": "2020-06-16T07:06:12Z",
+        "edited_at_shanghai": "2020-06-16T15:06:12+08:00",
+        "timestamp_meaning": "OSM object edit time, NOT collection/survey time",
+        "surveyed_at": null,
+        "field_verified_at": null,
+        "tags": {
+          "highway": "service",
+          "name": "府学巷"
+        },
+        "source_node_ids": [
+          7624935752,
+          7624935753,
+          7624935754,
+          7624935755,
+          7624935756,
+          7624935757,
+          7624935758,
+          7624935759,
+          7624935760,
+          7624935761,
+          7624935762,
+          7624935763,
+          7624935764,
+          7624935765
+        ],
+        "vertices": [
+          [
+            {
+              "node_id": null,
+              "source_segment_node_ids": [
+                7624935763,
+                7624935764
+              ],
+              "interpolated": true
+            },
+            {
+              "node_id": 7624935764,
+              "source_segment_node_ids": [
+                7624935763,
+                7624935764
+              ],
+              "interpolated": false
+            },
+            {
+              "node_id": 7624935765,
+              "source_segment_node_ids": [
+                7624935764,
+                7624935765
+              ],
+              "interpolated": false
+            }
+          ]
+        ],
+        "local_m": [
+          [
+            [
+              464.8931,
+              554.3182
+            ],
+            [
+              468.9329,
+              545.1276
+            ],
+            [
+              471.166,
+              539.2186
+            ]
+          ]
+        ],
+        "length_m_in_clip": 16.356
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/816407773",
+      "geometry": {
+        "type": "MultiLineString",
+        "coordinates": [
+          [
+            [
+              117.4838562,
+              30.6594599
+            ],
+            [
+              117.4840886,
+              30.6590684
+            ],
+            [
+              117.484182,
+              30.6589559
+            ],
+            [
+              117.4843688,
+              30.6586506
+            ],
+            [
+              117.4845276,
+              30.6584256
+            ],
+            [
+              117.4845649,
+              30.6583293
+            ],
+            [
+              117.4846303,
+              30.6581605
+            ],
+            [
+              117.484733,
+              30.6577989
+            ],
+            [
+              117.4847532,
+              30.6575789
+            ],
+            [
+              117.4847611,
+              30.6574936
+            ],
+            [
+              117.484817,
+              30.6567714
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "osm_type": "way",
+        "osm_id": 816407773,
+        "version": 2,
+        "edited_at_utc": "2022-06-01T14:35:25Z",
+        "edited_at_shanghai": "2022-06-01T22:35:25+08:00",
+        "timestamp_meaning": "OSM object edit time, NOT collection/survey time",
+        "surveyed_at": null,
+        "field_verified_at": null,
+        "tags": {
+          "highway": "residential",
+          "name": "牌坊街"
+        },
+        "source_node_ids": [
+          7624935766,
+          7624935767,
+          7624935768,
+          7624935769,
+          7624935770,
+          7624935777,
+          7624935771,
+          7624935772,
+          7624935775,
+          7624935773,
+          7624935774
+        ],
+        "vertices": [
+          [
+            {
+              "node_id": 7624935766,
+              "source_segment_node_ids": [
+                7624935766,
+                7624935767
+              ],
+              "interpolated": false
+            },
+            {
+              "node_id": 7624935767,
+              "source_segment_node_ids": [
+                7624935766,
+                7624935767
+              ],
+              "interpolated": false
+            },
+            {
+              "node_id": 7624935768,
+              "source_segment_node_ids": [
+                7624935767,
+                7624935768
+              ],
+              "interpolated": false
+            },
+            {
+              "node_id": 7624935769,
+              "source_segment_node_ids": [
+                7624935768,
+                7624935769
+              ],
+              "interpolated": false
+            },
+            {
+              "node_id": 7624935770,
+              "source_segment_node_ids": [
+                7624935769,
+                7624935770
+              ],
+              "interpolated": false
+            },
+            {
+              "node_id": 7624935777,
+              "source_segment_node_ids": [
+                7624935770,
+                7624935777
+              ],
+              "interpolated": false
+            },
+            {
+              "node_id": 7624935771,
+              "source_segment_node_ids": [
+                7624935777,
+                7624935771
+              ],
+              "interpolated": false
+            },
+            {
+              "node_id": 7624935772,
+              "source_segment_node_ids": [
+                7624935771,
+                7624935772
+              ],
+              "interpolated": false
+            },
+            {
+              "node_id": 7624935775,
+              "source_segment_node_ids": [
+                7624935772,
+                7624935775
+              ],
+              "interpolated": false
+            },
+            {
+              "node_id": 7624935773,
+              "source_segment_node_ids": [
+                7624935775,
+                7624935773
+              ],
+              "interpolated": false
+            },
+            {
+              "node_id": 7624935774,
+              "source_segment_node_ids": [
+                7624935773,
+                7624935774
+              ],
+              "interpolated": false
+            }
+          ]
+        ],
+        "local_m": [
+          [
+            [
+              369.5837,
+              494.4407
+            ],
+            [
+              391.8573,
+              451.0376
+            ],
+            [
+              400.8089,
+              438.5655
+            ],
+            [
+              418.712,
+              404.7188
+            ],
+            [
+              433.9317,
+              379.7745
+            ],
+            [
+              437.5065,
+              369.0983
+            ],
+            [
+              443.7746,
+              350.3845
+            ],
+            [
+              453.6175,
+              310.2962
+            ],
+            [
+              455.5535,
+              285.9062
+            ],
+            [
+              456.3106,
+              276.4496
+            ],
+            [
+              461.6682,
+              196.3839
+            ]
+          ]
+        ],
+        "length_m_in_clip": 318.119
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/816407774",
+      "geometry": {
+        "type": "MultiLineString",
+        "coordinates": [
+          [
+            [
+              117.4847532,
+              30.6575789
+            ],
+            [
+              117.485,
+              30.65758261
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "osm_type": "way",
+        "osm_id": 816407774,
+        "version": 1,
+        "edited_at_utc": "2020-06-16T07:06:12Z",
+        "edited_at_shanghai": "2020-06-16T15:06:12+08:00",
+        "timestamp_meaning": "OSM object edit time, NOT collection/survey time",
+        "surveyed_at": null,
+        "field_verified_at": null,
+        "tags": {
+          "highway": "service"
+        },
+        "source_node_ids": [
+          7624935775,
+          7624935776
+        ],
+        "vertices": [
+          [
+            {
+              "node_id": 7624935775,
+              "source_segment_node_ids": [
+                7624935775,
+                7624935776
+              ],
+              "interpolated": false
+            },
+            {
+              "node_id": null,
+              "source_segment_node_ids": [
+                7624935775,
+                7624935776
+              ],
+              "interpolated": true
+            }
+          ]
+        ],
+        "local_m": [
+          [
+            [
+              455.5535,
+              285.9062
+            ],
+            [
+              479.2071,
+              286.3175
+            ]
+          ]
+        ],
+        "length_m_in_clip": 23.657
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/816407775",
+      "geometry": {
+        "type": "MultiLineString",
+        "coordinates": [
+          [
+            [
+              117.4845649,
+              30.6583293
+            ],
+            [
+              117.485,
+              30.6584594859
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "osm_type": "way",
+        "osm_id": 816407775,
+        "version": 1,
+        "edited_at_utc": "2020-06-16T07:06:12Z",
+        "edited_at_shanghai": "2020-06-16T15:06:12+08:00",
+        "timestamp_meaning": "OSM object edit time, NOT collection/survey time",
+        "surveyed_at": null,
+        "field_verified_at": null,
+        "tags": {
+          "highway": "service"
+        },
+        "source_node_ids": [
+          7624935777,
+          7624935778
+        ],
+        "vertices": [
+          [
+            {
+              "node_id": 7624935777,
+              "source_segment_node_ids": [
+                7624935777,
+                7624935778
+              ],
+              "interpolated": false
+            },
+            {
+              "node_id": null,
+              "source_segment_node_ids": [
+                7624935777,
+                7624935778
+              ],
+              "interpolated": true
+            }
+          ]
+        ],
+        "local_m": [
+          [
+            [
+              437.5065,
+              369.0983
+            ],
+            [
+              479.2071,
+              383.5312
+            ]
+          ]
+        ],
+        "length_m_in_clip": 44.128
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/816407777",
+      "geometry": {
+        "type": "MultiLineString",
+        "coordinates": [
+          [
+            [
+              117.4846400714,
+              30.655
+            ],
+            [
+              117.48477,
+              30.6554705
+            ],
+            [
+              117.4848188,
+              30.6566243
+            ],
+            [
+              117.484817,
+              30.6567714
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "osm_type": "way",
+        "osm_id": 816407777,
+        "version": 2,
+        "edited_at_utc": "2022-06-01T14:35:25Z",
+        "edited_at_shanghai": "2022-06-01T22:35:25+08:00",
+        "timestamp_meaning": "OSM object edit time, NOT collection/survey time",
+        "surveyed_at": null,
+        "field_verified_at": null,
+        "tags": {
+          "highway": "residential",
+          "name": "孝肃街"
+        },
+        "source_node_ids": [
+          7624935782,
+          7624935783,
+          7624935784,
+          7624935785,
+          7624935786,
+          7624935787,
+          7624935788,
+          7624935789,
+          7624935790,
+          7624935791,
+          7624935792,
+          7624935774
+        ],
+        "vertices": [
+          [
+            {
+              "node_id": null,
+              "source_segment_node_ids": [
+                7624935790,
+                7624935791
+              ],
+              "interpolated": true
+            },
+            {
+              "node_id": 7624935791,
+              "source_segment_node_ids": [
+                7624935790,
+                7624935791
+              ],
+              "interpolated": false
+            },
+            {
+              "node_id": 7624935792,
+              "source_segment_node_ids": [
+                7624935791,
+                7624935792
+              ],
+              "interpolated": false
+            },
+            {
+              "node_id": 7624935774,
+              "source_segment_node_ids": [
+                7624935792,
+                7624935774
+              ],
+              "interpolated": false
+            }
+          ]
+        ],
+        "local_m": [
+          [
+            [
+              444.7111,
+              0.0
+            ],
+            [
+              457.1636,
+              52.1613
+            ],
+            [
+              461.8407,
+              180.0758
+            ],
+            [
+              461.6682,
+              196.3839
+            ]
+          ]
+        ],
+        "length_m_in_clip": 197.936
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1507763347",
+      "geometry": {
+        "type": "MultiLineString",
+        "coordinates": [
+          [
+            [
+              117.481267879,
+              30.655
+            ],
+            [
+              117.4811804,
+              30.6550042
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "osm_type": "way",
+        "osm_id": 1507763347,
+        "version": 1,
+        "edited_at_utc": "2026-05-02T13:15:32Z",
+        "edited_at_shanghai": "2026-05-02T21:15:32+08:00",
+        "timestamp_meaning": "OSM object edit time, NOT collection/survey time",
+        "surveyed_at": null,
+        "field_verified_at": null,
+        "tags": {
+          "highway": "living_street"
+        },
+        "source_node_ids": [
+          13786988605,
+          13786988606
+        ],
+        "vertices": [
+          [
+            {
+              "node_id": null,
+              "source_segment_node_ids": [
+                13786988605,
+                13786988606
+              ],
+              "interpolated": true
+            },
+            {
+              "node_id": 13786988606,
+              "source_segment_node_ids": [
+                13786988605,
+                13786988606
+              ],
+              "interpolated": false
+            }
+          ]
+        ],
+        "local_m": [
+          [
+            [
+              121.5153,
+              0.0
+            ],
+            [
+              113.1312,
+              0.4656
+            ]
+          ]
+        ],
+        "length_m_in_clip": 8.397
+      }
+    }
+  ]
+}

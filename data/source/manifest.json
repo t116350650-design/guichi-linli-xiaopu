@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "status": "integrated",
+  "bbox": [
+    117.48,
+    30.655,
+    117.49,
+    30.665
+  ],
+  "area_label": "贵池指定范围地理样片（非全区）",
+  "name_basis": "道路名来自 OSM way name 标签；贵池行政归属沿用用户指定，未独立核验行政边界",
+  "source_url": "https://api.openstreetmap.org/api/0.6/map?bbox=117.480,30.655,117.490,30.665",
+  "acquired_date": "2026-11-24",
+  "acquired_timezone": "Asia/Shanghai",
+  "acquired_date_basis": "用户确认执行器于该日取得并放入本项目；时分未知",
+  "copyright": "OpenStreetMap and contributors",
+  "attribution": "© OpenStreetMap contributors",
+  "license": "ODbL-1.0",
+  "license_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "license_reference": "https://www.openstreetmap.org/copyright",
+  "raw_file": "data/source/guichi-osm-20261124.osm",
+  "raw_distributed": false,
+  "raw_distribution_note": "原始证据只保留在项目中，含 OSM 贡献者元数据；交付包仅分发白名单衍生道路/节点，不导出 user、uid、changeset。",
+  "raw_bytes": 93084,
+  "raw_sha256": "19d3d6d368ac5079d5a7b94d8fccd1a2dac9d55e2d550969a8776a73f752cb94",
+  "raw_counts": {
+    "node": 364,
+    "way": 45,
+    "relation": 4
+  },
+  "source_highway_ways": 29,
+  "geographic_features": 29,
+  "data_version": {
+    "format": "0.6",
+    "generator": "openstreetmap-cgimap 2.1.1 (2077629 spike-08.openstreetmap.org)",
+    "snapshot_sha256": "19d3d6d368ac5079d5a7b94d8fccd1a2dac9d55e2d550969a8776a73f752cb94",
+    "per_object_versions": "roads.geojson / nodes.json"
+  },
+  "way_edit_range_shanghai": [
+    "2016-03-18T21:11:43+08:00",
+    "2026-05-02T21:15:32+08:00"
+  ],
+  "timestamp_meaning": "对象编辑时间，不是采集时间；节点编辑时间也不是采集时间",
+  "surveyed_at": null,
+  "field_verified_at": null,
+  "projection": {
+    "type": "local WGS84 linear east/north approximation",
+    "origin_lonlat": [
+      117.48,
+      30.655
+    ],
+    "reference_latitude": 30.66,
+    "x_metres_per_degree": 95841.42835130548,
+    "y_metres_per_degree": 110863.63953694726,
+    "formula": "x=(lon-117.480)*x_metres_per_degree; y=(lat-30.655)*y_metres_per_degree",
+    "axis": "x east, y north",
+    "units": "metres",
+    "extent_m": [
+      0,
+      0,
+      958.4143,
+      1108.6364
+    ],
+    "accuracy_note": "WGS84 在中心纬度的曲率半径线性化，非测绘成果；此小范围比例误差约 0.01% 量级，不承诺原始 OSM 位置精度。"
+  },
+  "clipping": "原始 API 包含框外完整 way；道路线段裁至 bbox 后按 2×2 分块。插值端点 node_id=null，保留两端 source_segment_node_ids；不伪造节点。",
+  "chunks": [
+    {
+      "id": "0-0",
+      "url": "roads-0-0.geojson",
+      "bbox": [
+        117.48,
+        30.655,
+        117.485,
+        30.66
+      ],
+      "feature_count": 14
+    },
+    {
+      "id": "0-1",
+      "url": "roads-0-1.geojson",
+      "bbox": [
+        117.485,
+        30.655,
+        117.49,
+        30.66
+      ],
+      "feature_count": 11
+    },
+    {
+      "id": "1-0",
+      "url": "roads-1-0.geojson",
+      "bbox": [
+        117.48,
+        30.66,
+        117.485,
+        30.665
+      ],
+      "feature_count": 9
+    },
+    {
+      "id": "1-1",
+      "url": "roads-1-1.geojson",
+      "bbox": [
+        117.485,
+        30.66,
+        117.49,
+        30.665
+      ],
+      "feature_count": 9
+    }
+  ],
+  "download": "roads.geojson",
+  "node_audit": "nodes.json",
+  "static_map": "roads.svg",
+  "fictional_overlay": {
+    "anchor_lonlat": [
+      117.4845649,
+      30.6583293
+    ],
+    "meaning": "在 G4 节点 7624935777 人为设置的虚构经营入口，非真实店铺或院落范围；经营场景与道路不逐点对应"
+  },
+  "art_scene": "../scene/courtyard.json",
+  "art_scene_note": "独立程序化院落；建筑外观/布局/高度/地形非实测，店铺和 NPC 虚构，非现实营业指引，地理数据可能过时。"
+}

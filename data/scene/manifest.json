@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "chunks": [
+    {
+      "id": "guichi-g1-art-courtyard",
+      "url": "courtyard.json"
+    }
+  ],
+  "generation": "deterministic rule seed 241124; saved once, no runtime generation",
+  "geography": "../geography/manifest.json"
+}
