@@ -20,16 +20,18 @@ export function regularById(id){
   return REGULARS.find(g=>g.id===id)||null;
 }
 
-export const LAYOUT_KEYS=Object.freeze(['plant','lantern','stool']);
-export const LAYOUT_RANGE=Object.freeze({plant:{x:1.8,z:1.4},lantern:{x:1.2,z:1.0},stool:{x:1.6,z:1.2}});
+export const LAYOUT_KEYS=Object.freeze(['plant','lantern','stool','planter','signlet']);
+export const LAYOUT_RANGE=Object.freeze({plant:{x:1.8,z:1.4},lantern:{x:1.2,z:1.0},stool:{x:1.6,z:1.2},planter:{x:1.8,z:1.2},signlet:{x:1.2,z:1.0}});
 export const LAYOUT_SLOTS=Object.freeze({
   plant:Object.freeze([{x:0,z:0},{x:1.2,z:0.3},{x:-1.1,z:0.5},{x:0.5,z:-0.9}]),
   lantern:Object.freeze([{x:0,z:0},{x:0.7,z:0.2},{x:-0.6,z:0.3},{x:0.4,z:-0.5}]),
-  stool:Object.freeze([{x:0,z:0},{x:1.0,z:0.2},{x:-0.9,z:0.6},{x:0.3,z:-0.8}])
+  stool:Object.freeze([{x:0,z:0},{x:1.0,z:0.2},{x:-0.9,z:0.6},{x:0.3,z:-0.8}]),
+  planter:Object.freeze([{x:0,z:0},{x:1.1,z:0.3},{x:-1.0,z:0.4},{x:0.4,z:-0.8}]),
+  signlet:Object.freeze([{x:0,z:0},{x:0.6,z:0.2},{x:-0.5,z:0.3},{x:0.3,z:-0.5}])
 });
 
 export function freshLayout(){
-  return {plant:{x:0,z:0},lantern:{x:0,z:0},stool:{x:0,z:0}};
+  return {plant:{x:0,z:0},lantern:{x:0,z:0},stool:{x:0,z:0},planter:{x:0,z:0},signlet:{x:0,z:0}};
 }
 
 export function validLayout(v){
@@ -118,6 +120,8 @@ export function validRegulars(r){
     if(typeof r.trace!=='object'||Array.isArray(r.trace))return false;
   }
   if(r.unlockLinger!=null&&(!Number.isFinite(r.unlockLinger)||r.unlockLinger<0||r.unlockLinger>30))return false;
+  if(r.arrangeHint!=null&&typeof r.arrangeHint!=='boolean')return false;
+  if(r.arrangeUsed!=null&&typeof r.arrangeUsed!=='boolean')return false;
   return true;
 }
 
@@ -231,11 +235,11 @@ export function isPraise(line){
 }
 
 export function isMemoryLine(line){
-  return /第一次来|过一会儿再来坐坐|又来了，还念着|又来了，记得上回|还点上回|慕名来尝|留下一张纸条|来过一趟|不在店里的时候|换了位置|更像你自己的小店|来找过你|坐了一会儿|这篮又成交了|看店没开|张望了一会儿|认成卖|就认你们家/.test(String(line||''));
+  return /第一次来|过一会儿再来坐坐|又来了，还念着|又来了，记得上回|还点上回|慕名来尝|留下一张纸条|来过一趟|不在店里的时候|换了位置|更像你自己的小店|来找过你|坐了一会儿|这篮又成交了|看店没开|张望了一会儿|认成卖|就认你们家|布置门口|慢慢喝完|留了一朵小花|坐着喝完|不在的时候/.test(String(line||''));
 }
 
 export function isBannerLine(line){
-  return isPraise(line)||isMemoryLine(line)||/绿植|灯笼|小凳|热气也更足|连续招待|新绿植|慕名|纸条|做好了|换了位置|来找过你|花箱|小牌|灯火更暖|认成卖|就认你们家|坐了一会儿|这篮又成交/.test(String(line||''));
+  return isPraise(line)||isMemoryLine(line)||/绿植|灯笼|小凳|热气也更足|连续招待|新绿植|慕名|纸条|做好了|换了位置|来找过你|花箱|小牌|灯火更暖|认成卖|就认你们家|坐了一会儿|这篮又成交|门帘|石阶|门灯|布置门口|慢慢喝完|留了一朵小花|坐着喝完|巷口挂上/.test(String(line||''));
 }
 
 export function salePraise(order){
@@ -273,6 +277,8 @@ export function rememberSale(s,order){
     events.push(nameRemembered(g,order));
     const sig=signatureLine(s,order);
     if(sig)events.push(sig);
+    const sip=sitSipLine(s,order);
+    if(sip)events.push(sip);
   }
   if(r.sessionStreak>=2&&s.market?.active)events.push('已经连续招待了 '+r.sessionStreak+' 位街坊。');
   return events;
@@ -301,12 +307,13 @@ export function expectedReturn(s){
   return null;
 }
 
-export function composeVisitNote(s,{sold=0}={}){
+export function composeVisitNote(s,{sold=0,elapsed=0}={}){
   const r=ensureRegulars(s);
   const due=REGULARS.find(g=>r.guests[g.id]?.comingBack&&(r.guests[g.id].backIn||0)<=0);
   const friend=due||REGULARS.find(g=>(r.guests[g.id]?.visits||0)>0)||null;
   const stool=!!shopLooks(s.economy||{}).stool;
   const extra=sold>1?('这篮又成交了'+sold+' 份。'):'';
+  const long=(Number(elapsed)||0)>=30;
   if(!friend){
     if((s.economy?.units||0)<1)return '';
     if(sold>0)return '不在店里的时候，有街坊来过，买走了茶点，还留下一张纸条。'+extra;
@@ -315,10 +322,12 @@ export function composeVisitNote(s,{sold=0}={}){
   const last=r.guests[friend.id]?.lastProduct;
   const drink=last==='cake'?'米饼':last==='tea'?'清茶':'茶点';
   if(sold>0){
+    if(long&&stool)return '不在的时候，'+friend.name+'在小凳边坐着喝完了'+drink+'，'+(sold>1?('这篮又成交了'+sold+' 份，'):'')+'还留下一张纸条。';
     if(stool)return '不在店里的时候，'+friend.name+'来过，在小凳边买走了'+drink+'，还留下一张纸条。'+extra;
     return '不在店里的时候，'+friend.name+'来过，买走了'+drink+'，还留下一张纸条。'+extra;
   }
   const miss=last?('还想再喝上回那份'+drink+'。'):'下次再来坐坐。';
+  if(long&&stool)return friend.name+'来过，在小凳上坐了挺久，走时凳边留了一朵小花和一张纸条：'+miss;
   if(stool)return friend.name+'来过一趟，在小凳上坐了一会儿，看你不在，留下一张纸条：'+miss;
   return friend.name+'来过一趟，在门口张望了一会儿，又走了，留下一张纸条：'+miss;
 }
@@ -351,10 +360,27 @@ export function signatureLine(s,order){
   return name+'说，就认你们家这'+drink+'。';
 }
 
-export function visitTraceFrom(s,{sold=0,note=''}={}){
+export function visitTraceFrom(s,{sold=0,note='',elapsed=0}={}){
   const looks=shopLooks(s.economy||{});
   if(!note&&sold<=0)return null;
-  return {note:!!note,sat:!!looks.stool,sale:sold>0};
+  const cups=Math.max(sold||0, looks.stool&&note?1:0);
+  return {note:!!note,sat:!!looks.stool,sale:sold>0,cups,flower:!!looks.stool&&(Number(elapsed)||0)>=30,long:(Number(elapsed)||0)>=30};
+}
+
+export function arrangeHintLine(s,unlocked=[]){
+  if(!unlocked.some(line=>/绿植/.test(line)))return '';
+  const r=ensureRegulars(s);
+  if(r.arrangeHint)return '';
+  r.arrangeHint=true;
+  return '这盆绿植可以挪一挪，点左上角「布置门口」，摆成你自己的小店。';
+}
+
+export function sitSipLine(s,order){
+  if(!order?.repeat||order.fan||order.guestId==='fan')return '';
+  if(!shopLooks(s.economy||{}).stool)return '';
+  const name=order.guestName||regularById(order.guestId)?.name||'街坊';
+  const drink=order.product==='cake'?'米饼':'清茶';
+  return name+'坐下来，把这杯'+drink+'慢慢喝完才走。';
 }
 
 export function stampSaved(s,now=Date.now()){
@@ -369,7 +395,7 @@ export function layoutMoved(layout){
 function movedNames(layout){
   const names=[];
   if(!layout)return names;
-  const label={plant:'绿植',lantern:'灯笼',stool:'小凳'};
+  const label={plant:'绿植',lantern:'灯笼',stool:'小凳',planter:'花箱',signlet:'小牌'};
   for(const k of LAYOUT_KEYS){
     const p=layout[k];
     if(p&&(Math.abs(p.x||0)>0.05||Math.abs(p.z||0)>0.05))names.push(label[k]);
@@ -420,7 +446,10 @@ export const LOOK_STEPS=Object.freeze([
   {id:'warmth',units:5,sales:3000,line:'门头更暖了，茶桌热气也更足。'},
   {id:'planter',units:8,sales:4800,line:'门口多了一排花箱，路过都能闻到茶香。'},
   {id:'signlet',units:12,sales:7200,line:'门前挂上了手写小牌，更像常开的铺子。'},
-  {id:'glow',units:20,sales:12000,line:'灯火更暖了，整条巷口都亮堂了一些。'}
+  {id:'glow',units:20,sales:12000,line:'灯火更暖了，整条巷口都亮堂了一些。'},
+  {id:'curtain',units:24,sales:14400,line:'檐下多了一幅门帘，小铺看起来天天都开着。'},
+  {id:'string',units:32,sales:19200,line:'巷口挂上了一串小灯，走过来就能看见这家店。'},
+  {id:'stoop',units:45,sales:27000,line:'店前多了两级石阶和一盏常亮的门灯，更像自己的地方了。'}
 ]);
 
 export function shopLooks(e={}){

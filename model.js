@@ -1,4 +1,4 @@
-import {freshMarket,validMarket,packMarket,startMarket,closeMarket,tickMarketElapsed,marketCount} from './market.js';
+import {freshMarket,validMarket,packMarket,startMarket,closeMarket,tickMarketElapsed,marketCount,offlineSaleCap} from './market.js';
 import {freshCat,validCat,chooseCat,advanceCat} from './neighbor.js';
 import {cleanShopName} from './keepsake.js';
 import {FACINGS} from './orientation.js';
@@ -62,7 +62,7 @@ export function act(s,type,arg){
 }
 export function completeCraft(s,events){if(!s.craft||s.craft.elapsed<PRODUCTS[s.craft.product].duration)return;const k=s.craft.product,toMarket=s.craft.marketPack;s.stock[k]+=PRODUCTS[k].yield;s.craft=null;noteCraft(s,k);if(toMarket){events.push(packMarket(s,k));}else events.push(PRODUCTS[k].name+'做好了，得到 3 份。装篮后走到茶桌开摊才会成交。');}
 export function tickCraftOnly(s,dt){const events=[];dt=Math.max(0,Math.min(dt,.1));if(s.craft){s.craft.elapsed+=dt;completeCraft(s,events);}return events;}
-export function applyRevisit(s,now=Date.now(),date=()=>new Date().toLocaleString('zh-CN')){const r=ensureRegulars(s);const prev=r.savedAt;r.savedAt=now;if(!prev||!Number.isFinite(prev)||now-prev<8000)return [];const elapsed=Math.max(0,(now-prev)/1000);const events=[];if(s.craft){let left=Math.min(elapsed,30);while(left>0&&s.craft){const step=Math.min(.1,left);events.push(...tickCraftOnly(s,step));left-=step;}}advanceReturns(s,elapsed);const startSold=s.market?.sessionSold||0;if(s.market?.active&&(marketCount(s)||s.market.order))events.push(...tickMarketElapsed(s,elapsed,date,2,90));const sold=(s.market?.sessionSold||0)-startSold;const note=composeVisitNote(s,{sold,elapsed});if(note&&(sold>0||now-(r.noteAt||0)>20000)){r.note=note;r.noteAt=now;r.trace=visitTraceFrom(s,{sold,note});events.unshift(note);}return events;}
+export function applyRevisit(s,now=Date.now(),date=()=>new Date().toLocaleString('zh-CN')){const r=ensureRegulars(s);const prev=r.savedAt;r.savedAt=now;if(!prev||!Number.isFinite(prev)||now-prev<8000)return [];const elapsed=Math.max(0,(now-prev)/1000);const events=[];if(s.craft){let left=Math.min(elapsed,30);while(left>0&&s.craft){const step=Math.min(.1,left);events.push(...tickCraftOnly(s,step));left-=step;}}advanceReturns(s,elapsed);const startSold=s.market?.sessionSold||0;if(s.market?.active&&(marketCount(s)||s.market.order)){const cap=offlineSaleCap(elapsed);events.push(...tickMarketElapsed(s,elapsed,date,cap.sales,cap.seconds));}const sold=(s.market?.sessionSold||0)-startSold;const note=composeVisitNote(s,{sold,elapsed});if(note&&(sold>0||now-(r.noteAt||0)>20000)){r.note=note;r.noteAt=now;r.trace=visitTraceFrom(s,{sold,note,elapsed});events.unshift(note);}return events;}
 export function tick(s,dt,date=()=>new Date().toLocaleString('zh-CN')){
  const events=[];dt=Math.max(0,Math.min(dt,.1));
  if(s.craft){s.craft.elapsed+=dt;completeCraft(s,events);}
