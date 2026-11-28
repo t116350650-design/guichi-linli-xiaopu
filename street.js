@@ -2,7 +2,7 @@ import {showFeedback} from './feedback.js';import {bindSceneTap} from './scene-t
 import {shopExitHeading} from './spatial.js';
 import {bindHold} from './touch.js';
 import {marketCount,marketStatus,streetWalletText,shouldAutoOpenStall,stallLeaveHint,stallResumeHint,nearStallSite,stallPoint,placeFreshWalker} from './market.js';
-import {shopLooks,cycleLayout,moveLayout,ensureRegulars,LAYOUT_KEYS} from './regulars.js';
+import {shopLooks,cycleLayout,moveLayout,ensureRegulars,LAYOUT_KEYS,streetGossip} from './regulars.js';
 import {streetTarget} from './interaction.js';
 import {indexNetwork,atNode,pointAt,nearest,route,advanceRoute,keyboardMove,nearShop,readWorld,STREET_KEY,quickReturn,remainingMetres,rememberHeading} from './network.js';
 export async function setupStreet({storage,shopState,onEnter,onLeave,onPurchase,onMarket=()=>{},onMarketTick=()=>{},onHUD=()=>{},onShopPersist=()=>{},rendererFactory=null}){
@@ -12,7 +12,7 @@ export async function setupStreet({storage,shopState,onEnter,onLeave,onPurchase,
  function say(t){$('street-message').textContent=t;}
  function tell(t){say(t);showFeedback(t);}
  function manual(){const had=path.length||state.targetNode;if(!had)return;path=[];state.targetNode=null;view?.clearWalkMark?.();dirty=true;persist();if(had)tell('已取消导航，改为自由行走；选路口可重新出发。');update();}
- function persist(){try{if(protectedSave)throw Error(loadError);storage.setItem(STREET_KEY,JSON.stringify(state));$('street-save').textContent='G30 街区已保存';dirty=false;}catch(e){$('street-save').textContent='暂未保存：'+e.message;}}
+ function persist(){try{if(protectedSave)throw Error(loadError);storage.setItem(STREET_KEY,JSON.stringify(state));$('street-save').textContent='G31 街区已保存';dirty=false;}catch(e){$('street-save').textContent='暂未保存：'+e.message;}}
  heading=Number.isFinite(state.heading)?state.heading:0;if(!protectedSave)persist();
  function show(){const active=state.mode==='street';$('game-main').classList.toggle('street-mode',active);$('game-world').classList.toggle('is-street',active);$('street-panel').hidden=!active;canvas.hidden=!active;$('street-heading').hidden=!active;$('street-caption').hidden=!active;$('street-tools').hidden=!active;$('back-street').hidden=active;keys.clear();path=state.mode==='street'&&state.targetNode&&net.nodes[state.targetNode]?route(net,state.position,atNode(net,state.targetNode)):[];view?.resize();if(active)say(path.length?'沿路前往所选路口；按方向键可取消导航。':'自由行走 · 点铺路或按方向，随时可回店。');}
  async function renderInit(){if(view)return;try{const factory=rendererFactory||(await import('./street-world.js')).createStreetRenderer;view=factory(canvas,net);$('street-ready').hidden=true;$('street-fallback').hidden=true;webglFailed=false;}catch(e){webglFailed=true;$('street-ready').hidden=false;$('street-load-status').textContent=e.message;$('street-fallback').hidden=false;}}
@@ -31,7 +31,7 @@ export async function setupStreet({storage,shopState,onEnter,onLeave,onPurchase,
  function toggleArrange(){if(!hasLook()){arranging=false;updateArrange();return;}arranging=!arranging;if(arranging)tell('可以布置自己的门口了：点一下换位，按住拖动画到喜欢的位置。');else tell('门口布置已保存。');updateArrange();}
   let leaveGuard=false;
  function enter(force=false){if(leaveGuard)return;if(!force&&!nearShop(net,state.position)){say('沿街走近虚构入口，再按 E 或点进店。');return;}state.mode='shop';state.targetNode=null;persist();show();onEnter();}
- async function back(){heading=shopExitHeading(net);state.heading=heading;state.mode='street';leaveGuard=true;show();persist();queueMicrotask(()=>{leaveGuard=false;});await renderInit();view?.resetCamera?.();view?.resetLook?.();persist();onLeave();if(nearStallSite(net,state.position)&&marketCount(shopState)&&!shopState.market?.active)onMarket('marketStart');update();}
+ async function back(){heading=shopExitHeading(net);state.heading=heading;state.mode='street';leaveGuard=true;show();persist();queueMicrotask(()=>{leaveGuard=false;});await renderInit();view?.resetCamera?.();view?.resetLook?.();persist();onLeave();if(nearStallSite(net,state.position)&&marketCount(shopState)&&!shopState.market?.active)onMarket('marketStart');const gossip=streetGossip(shopState);if(gossip)showFeedback(gossip);update();}
  function supplyStatus(message='原料按原价采购，现金扣款；进货不是已售商品成本。'){$('supply-message').textContent=message;$('supply-wallet').textContent=`余额 ${(shopState.economy.balance/100).toFixed(2)} · 茶叶 ${shopState.materials.leaf} / 米粉 ${shopState.materials.rice}`;}
  function openSupply(){if(state.mode!=='street')return;if(!nearStallSite(net,state.position)){say('补给摊在起点路口旁，也可直接回店采购，无需特意绕路。');return;}keys.clear();supplyStatus();if(!$('supply-dialog').open)$('supply-dialog').showModal();}
  $('street-supply').onclick=openSupply;$('supply-close').onclick=()=>$('supply-dialog').close();$('supply-go').onclick=()=>goTo(net.shop_node);

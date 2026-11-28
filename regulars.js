@@ -108,6 +108,11 @@ export function validRegulars(r){
   if(r.layout!=null&&!validLayout(r.layout))return false;
   if(r.fanCool!=null&&(!Number.isFinite(r.fanCool)||r.fanCool<0||r.fanCool>600))return false;
   if(r.fanAt!=null&&(!Number.isSafeInteger(r.fanAt)||r.fanAt<0||r.fanAt>1e6))return false;
+  if(r.streakProduct!=null&&r.streakProduct!=='tea'&&r.streakProduct!=='cake')return false;
+  if(r.streakCount!=null&&(!Number.isSafeInteger(r.streakCount)||r.streakCount<0||r.streakCount>1e6))return false;
+  if(r.layoutRemarkSig!=null&&(typeof r.layoutRemarkSig!=='string'||r.layoutRemarkSig.length>200))return false;
+  if(r.gossipAt!=null&&(!Number.isSafeInteger(r.gossipAt)||r.gossipAt<0))return false;
+  if(r.streetReturns!=null&&(!Number.isSafeInteger(r.streetReturns)||r.streetReturns<0||r.streetReturns>1e6))return false;
   return true;
 }
 
@@ -125,12 +130,14 @@ export function noteCraft(s,product){
   if(product!=='tea'&&product!=='cake')return;
   const r=ensureRegulars(s);
   r.made[product]=(r.made[product]||0)+1;
+  if(r.streakProduct===product)r.streakCount=(r.streakCount||0)+1;
+  else{r.streakProduct=product;r.streakCount=1;}
 }
 
 export function favoriteProduct(s){
-  const r=ensureRegulars(s),made=r.made||{tea:0,cake:0};
-  if(made.tea>=3&&made.tea>=(made.cake||0)*2)return 'tea';
-  if(made.cake>=3&&made.cake>=(made.tea||0)*2)return 'cake';
+  const r=ensureRegulars(s);
+  // G31: 连续做同一款满 3 锅即可慕名（短玩可触达）。旧的「该款至少另一款两倍」不再作为门槛。
+  if((r.streakCount||0)>=3&&(r.streakProduct==='tea'||r.streakProduct==='cake'))return r.streakProduct;
   return null;
 }
 
@@ -167,20 +174,21 @@ function nextFresh(s){
 }
 
 export function pickRegular(s,stockOf){
+  const r=ensureRegulars(s);
+  const fav=favoriteProduct(s);
+  // G31 hotfix: a due regular must not block the one-shot 慕名 guest.
+  if(fav&&stockOf(fav)>0&&(r.fanCool||0)<=0){
+    r.fanAt=(r.fanAt||0)+1;
+    r.fanCool=36;
+    r.streakCount=0;
+    return {guest:{...FAN_GUEST,prefer:fav},product:fav,returning:false,fan:true};
+  }
   const due=dueGuest(s,g=>stockOf(g.prefer)>0)||dueGuest(s,g=>stockOf('tea')>0||stockOf('cake')>0);
   if(due){
-    const mem=ensureRegulars(s).guests[due.id];
+    const mem=r.guests[due.id];
     const last=mem?.lastProduct;
     const prefer=(last&&stockOf(last)>0)?last:(stockOf(due.prefer)>0?due.prefer:['tea','cake'].find(k=>stockOf(k)>0));
     return {guest:due,product:prefer,returning:true};
-  }
-  const r=ensureRegulars(s);
-  const fav=favoriteProduct(s);
-  const total=(r.made?.tea||0)+(r.made?.cake||0);
-  if(fav&&stockOf(fav)>0&&(r.fanCool||0)<=0&&total>=3&&total%3===0&&(r.fanAt||0)<total){
-    r.fanAt=total;
-    r.fanCool=24;
-    return {guest:{...FAN_GUEST,prefer:fav},product:fav,returning:false,fan:true};
   }
   const guest=nextFresh(s);
   const prefer=stockOf(guest.prefer)>0?guest.prefer:['tea','cake'].find(k=>stockOf(k)>0);
@@ -218,11 +226,11 @@ export function isPraise(line){
 }
 
 export function isMemoryLine(line){
-  return /第一次来|过一会儿再来坐坐|又来了，还念着|又来了，记得上回|还点上回|慕名来尝|留下一张纸条|来过一趟|不在店里的时候/.test(String(line||''));
+  return /第一次来|过一会儿再来坐坐|又来了，还念着|又来了，记得上回|还点上回|慕名来尝|留下一张纸条|来过一趟|不在店里的时候|换了位置|更像你自己的小店|来找过你/.test(String(line||''));
 }
 
 export function isBannerLine(line){
-  return isPraise(line)||isMemoryLine(line)||/绿植|灯笼|小凳|热气也更足|连续招待|新绿植|慕名|纸条|做好了/.test(String(line||''));
+  return isPraise(line)||isMemoryLine(line)||/绿植|灯笼|小凳|热气也更足|连续招待|新绿植|慕名|纸条|做好了|换了位置|来找过你/.test(String(line||''));
 }
 
 export function salePraise(order){
@@ -298,6 +306,58 @@ export function composeVisitNote(s,{sold=0}={}){
 
 export function stampSaved(s,now=Date.now()){
   ensureRegulars(s).savedAt=now;
+}
+
+export function layoutMoved(layout){
+  if(!layout||typeof layout!=='object')return false;
+  return LAYOUT_KEYS.some(k=>{const p=layout[k];return p&&(Math.abs(p.x||0)>0.05||Math.abs(p.z||0)>0.05);});
+}
+
+function movedNames(layout){
+  const names=[];
+  if(!layout)return names;
+  const label={plant:'绿植',lantern:'灯笼',stool:'小凳'};
+  for(const k of LAYOUT_KEYS){
+    const p=layout[k];
+    if(p&&(Math.abs(p.x||0)>0.05||Math.abs(p.z||0)>0.05))names.push(label[k]);
+  }
+  return names;
+}
+
+export function layoutSignature(layout){
+  if(!layoutMoved(layout))return '';
+  const parts=[];
+  for(const k of LAYOUT_KEYS){
+    const p=layout[k]||{x:0,z:0};
+    parts.push(k+':'+Math.round((p.x||0)*10)+','+Math.round((p.z||0)*10));
+  }
+  return parts.join(';');
+}
+
+export function layoutRemark(s,order){
+  if(!order?.repeat||!(order.guestName||order.guestId))return '';
+  if(order.fan||order.guestId==='fan')return '';
+  const r=ensureRegulars(s);
+  if(!layoutMoved(r.layout))return '';
+  const sig=layoutSignature(r.layout);
+  if(!sig||r.layoutRemarkSig===sig)return '';
+  r.layoutRemarkSig=sig;
+  const who=order.guestName||regularById(order.guestId)?.name||'街坊';
+  const bits=movedNames(r.layout);
+  const what=bits.length?bits.join('、'):'门口';
+  return who+'看着门口，说'+what+'换了位置，更像你自己的小店了。';
+}
+
+export function streetGossip(s,now=Date.now()){
+  const r=ensureRegulars(s);
+  const friend=REGULARS.find(g=>r.guests[g.id]?.comingBack)||REGULARS.find(g=>(r.guests[g.id]?.visits||0)>0);
+  if(!friend)return '';
+  if(r.note&&now-(r.noteAt||0)<8000)return '';
+  if(r.gossipAt&&now-r.gossipAt<40000)return '';
+  r.streetReturns=(r.streetReturns||0)+1;
+  if(r.streetReturns%2!==0&&!r.guests[friend.id]?.comingBack)return '';
+  r.gossipAt=now;
+  return '路上有人说，'+friend.name+'刚才来找过你。';
 }
 
 export const LOOK_STEPS=Object.freeze([
