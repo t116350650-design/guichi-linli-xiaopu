@@ -20,18 +20,20 @@ export function regularById(id){
   return REGULARS.find(g=>g.id===id)||null;
 }
 
-export const LAYOUT_KEYS=Object.freeze(['plant','lantern','stool','planter','signlet']);
-export const LAYOUT_RANGE=Object.freeze({plant:{x:1.8,z:1.4},lantern:{x:1.2,z:1.0},stool:{x:1.6,z:1.2},planter:{x:1.8,z:1.2},signlet:{x:1.2,z:1.0}});
+export const LAYOUT_KEYS=Object.freeze(['plant','lantern','stool','planter','signlet','curtain','string']);
+export const LAYOUT_RANGE=Object.freeze({plant:{x:1.8,z:1.4},lantern:{x:1.2,z:1.0},stool:{x:1.6,z:1.2},planter:{x:1.8,z:1.2},signlet:{x:1.2,z:1.0},curtain:{x:1.0,z:0.8},string:{x:1.4,z:1.0}});
 export const LAYOUT_SLOTS=Object.freeze({
   plant:Object.freeze([{x:0,z:0},{x:1.2,z:0.3},{x:-1.1,z:0.5},{x:0.5,z:-0.9}]),
   lantern:Object.freeze([{x:0,z:0},{x:0.7,z:0.2},{x:-0.6,z:0.3},{x:0.4,z:-0.5}]),
   stool:Object.freeze([{x:0,z:0},{x:1.0,z:0.2},{x:-0.9,z:0.6},{x:0.3,z:-0.8}]),
   planter:Object.freeze([{x:0,z:0},{x:1.1,z:0.3},{x:-1.0,z:0.4},{x:0.4,z:-0.8}]),
-  signlet:Object.freeze([{x:0,z:0},{x:0.6,z:0.2},{x:-0.5,z:0.3},{x:0.3,z:-0.5}])
+  signlet:Object.freeze([{x:0,z:0},{x:0.6,z:0.2},{x:-0.5,z:0.3},{x:0.3,z:-0.5}]),
+  curtain:Object.freeze([{x:0,z:0},{x:0.6,z:0.2},{x:-0.5,z:0.25},{x:0.3,z:-0.4}]),
+  string:Object.freeze([{x:0,z:0},{x:0.8,z:0.25},{x:-0.7,z:0.35},{x:0.4,z:-0.5}])
 });
 
 export function freshLayout(){
-  return {plant:{x:0,z:0},lantern:{x:0,z:0},stool:{x:0,z:0},planter:{x:0,z:0},signlet:{x:0,z:0}};
+  return {plant:{x:0,z:0},lantern:{x:0,z:0},stool:{x:0,z:0},planter:{x:0,z:0},signlet:{x:0,z:0},curtain:{x:0,z:0},string:{x:0,z:0}};
 }
 
 export function validLayout(v){
@@ -122,6 +124,7 @@ export function validRegulars(r){
   if(r.unlockLinger!=null&&(!Number.isFinite(r.unlockLinger)||r.unlockLinger<0||r.unlockLinger>30))return false;
   if(r.arrangeHint!=null&&typeof r.arrangeHint!=='boolean')return false;
   if(r.arrangeUsed!=null&&typeof r.arrangeUsed!=='boolean')return false;
+  if(r.lastNoteId!=null&&!IDS.has(r.lastNoteId))return false;
   return true;
 }
 
@@ -235,11 +238,11 @@ export function isPraise(line){
 }
 
 export function isMemoryLine(line){
-  return /第一次来|过一会儿再来坐坐|又来了，还念着|又来了，记得上回|还点上回|慕名来尝|留下一张纸条|来过一趟|不在店里的时候|换了位置|更像你自己的小店|来找过你|坐了一会儿|这篮又成交了|看店没开|张望了一会儿|认成卖|就认你们家|布置门口|慢慢喝完|留了一朵小花|坐着喝完|不在的时候/.test(String(line||''));
+  return /第一次来|过一会儿再来坐坐|又来了，还念着|又来了，记得上回|还点上回|慕名来尝|留下一张纸条|来过一趟|不在店里的时候|换了位置|更像你自己的小店|来找过你|坐了一会儿|这篮又成交了|看店没开|张望了一会儿|认成卖|就认你们家|布置门口|慢慢喝完|留了一朵小花|坐着喝完|不在的时候|涂鸦字条|一小包茶叶|工整的纸条|小桌椅|手写菜牌|对面窗|小树和一条石凳/.test(String(line||''));
 }
 
 export function isBannerLine(line){
-  return isPraise(line)||isMemoryLine(line)||/绿植|灯笼|小凳|热气也更足|连续招待|新绿植|慕名|纸条|做好了|换了位置|来找过你|花箱|小牌|灯火更暖|认成卖|就认你们家|坐了一会儿|这篮又成交|门帘|石阶|门灯|布置门口|慢慢喝完|留了一朵小花|坐着喝完|巷口挂上/.test(String(line||''));
+  return isPraise(line)||isMemoryLine(line)||/绿植|灯笼|小凳|热气也更足|连续招待|新绿植|慕名|纸条|做好了|换了位置|来找过你|花箱|小牌|灯火更暖|认成卖|就认你们家|坐了一会儿|这篮又成交|门帘|石阶|门灯|布置门口|慢慢喝完|留了一朵小花|坐着喝完|巷口挂上|小桌椅|手写菜牌|对面窗|小树和一条石凳|涂鸦字条|一小包茶叶/.test(String(line||''));
 }
 
 export function salePraise(order){
@@ -259,7 +262,7 @@ export function arrivalLine(order){
   return '街坊'+name+'第一次来尝你的手艺。';
 }
 
-export function rememberSale(s,order){
+export function rememberSale(s,order,opts={}){
   if(!order?.guestId)return [];
   const g=regularById(order.guestId);
   if(!g)return [salePraise(order)];
@@ -272,7 +275,14 @@ export function rememberSale(s,order){
   r.sessionStreak=s.market?.active?s.market.sessionSold:r.sessionStreak+1;
   mem.comingBack=true;
   mem.backIn=9;
-  const events=[praise];
+  const events=[];
+  // Live returning guests remark on a new doorway layout as the default sale banner.
+  // Offline ticks must not consume the one-shot signature, or the line is lost before the player sees it.
+  if(!opts.offline){
+    const remark=layoutRemark(s,order);
+    if(remark)events.push(remark);
+  }
+  events.push(praise);
   if(order.repeat){
     events.push(nameRemembered(g,order));
     const sig=signatureLine(s,order);
@@ -307,10 +317,33 @@ export function expectedReturn(s){
   return null;
 }
 
+export function pickVisitFriend(s){
+  const r=ensureRegulars(s);
+  const known=REGULARS.filter(g=>(r.guests[g.id]?.visits||0)>0);
+  if(!known.length)return null;
+  const due=known.filter(g=>r.guests[g.id]?.comingBack&&(r.guests[g.id].backIn||0)<=0);
+  const pool=due.length?due:known;
+  const last=r.lastNoteId;
+  if(last&&pool.length>1){
+    const i=pool.findIndex(g=>g.id===last);
+    return pool[(Math.max(0,i)+1)%pool.length];
+  }
+  return pool[0];
+}
+
+function wantDrink(last){
+  if(last==='cake')return '再吃上回那份米饼';
+  if(last==='tea')return '再喝上回那份清茶';
+  return '再来坐坐';
+}
+
+function drinkName(last){
+  return last==='cake'?'米饼':last==='tea'?'清茶':'茶点';
+}
+
 export function composeVisitNote(s,{sold=0,elapsed=0}={}){
   const r=ensureRegulars(s);
-  const due=REGULARS.find(g=>r.guests[g.id]?.comingBack&&(r.guests[g.id].backIn||0)<=0);
-  const friend=due||REGULARS.find(g=>(r.guests[g.id]?.visits||0)>0)||null;
+  const friend=pickVisitFriend(s);
   const stool=!!shopLooks(s.economy||{}).stool;
   const extra=sold>1?('这篮又成交了'+sold+' 份。'):'';
   const long=(Number(elapsed)||0)>=30;
@@ -319,8 +352,32 @@ export function composeVisitNote(s,{sold=0,elapsed=0}={}){
     if(sold>0)return '不在店里的时候，有街坊来过，买走了茶点，还留下一张纸条。'+extra;
     return '有街坊在门口停过，看店没开，又走了。';
   }
+  r.lastNoteId=friend.id;
   const last=r.guests[friend.id]?.lastProduct;
-  const drink=last==='cake'?'米饼':last==='tea'?'清茶':'茶点';
+  const drink=drinkName(last);
+  const verb=last==='cake'?'吃完了':'喝完了';
+  if(friend.id==='man'){
+    if(sold>0){
+      if(long&&stool)return '不在的时候，小满在小凳边坐着'+verb+drink+'，'+(sold>1?('这篮又成交了'+sold+' 份，'):'')+'还留下一张涂鸦字条。';
+      if(stool)return '不在店里的时候，小满来过，在小凳边买走了'+drink+'，还留下一张涂鸦字条。'+extra;
+      return '不在店里的时候，小满来过，买走了'+drink+'，还留下一张涂鸦字条。'+extra;
+    }
+    const miss=last?('还想'+wantDrink(last)+'。'):'下次再来坐坐。';
+    if(long&&stool)return '小满来过，在小凳上坐了挺久，走时凳边留了一张涂鸦字条：'+miss;
+    if(stool)return '小满来过一趟，在小凳上坐了一会儿，看你不在，留下一张画着小花的字条：'+miss;
+    return '小满来过一趟，在门口张望了一会儿，又走了，留下一张涂鸦字条：'+miss;
+  }
+  if(friend.id==='chen'){
+    if(sold>0){
+      if(long&&stool)return '不在的时候，陈叔在小凳边坐着'+verb+drink+'，'+(sold>1?('这篮又成交了'+sold+' 份，'):'')+'还留下一小包茶叶。';
+      if(stool)return '不在店里的时候，陈叔来过，在小凳边买走了'+drink+'，还留下一张工整的纸条。'+extra;
+      return '不在店里的时候，陈叔来过，买走了'+drink+'，还留下一张工整的纸条。'+extra;
+    }
+    const miss=last?('还想'+wantDrink(last)+'。'):'下次再来坐坐。';
+    if(long&&stool)return '陈叔来过，在小凳上坐了挺久，走时凳边留了一小包茶叶和一张纸条：'+miss;
+    if(stool)return '陈叔来过一趟，在小凳上坐了一会儿，看你不在，留下一张工整的纸条：'+miss;
+    return '陈叔来过一趟，在门口张望了一会儿，又走了，留下一张工整的纸条：'+miss;
+  }
   if(sold>0){
     if(long&&stool)return '不在的时候，'+friend.name+'在小凳边坐着喝完了'+drink+'，'+(sold>1?('这篮又成交了'+sold+' 份，'):'')+'还留下一张纸条。';
     if(stool)return '不在店里的时候，'+friend.name+'来过，在小凳边买走了'+drink+'，还留下一张纸条。'+extra;
@@ -364,7 +421,10 @@ export function visitTraceFrom(s,{sold=0,note='',elapsed=0}={}){
   const looks=shopLooks(s.economy||{});
   if(!note&&sold<=0)return null;
   const cups=Math.max(sold||0, looks.stool&&note?1:0);
-  return {note:!!note,sat:!!looks.stool,sale:sold>0,cups,flower:!!looks.stool&&(Number(elapsed)||0)>=30,long:(Number(elapsed)||0)>=30};
+  const long=(Number(elapsed)||0)>=30;
+  const who=ensureRegulars(s).lastNoteId||pickVisitFriend(s)?.id||'ahe';
+  const token=(!looks.stool||!long)?'':who==='man'?'doodle':who==='chen'?'pouch':'flower';
+  return {note:!!note,sat:!!looks.stool,sale:sold>0,cups,flower:token==='flower',long,who,token};
 }
 
 export function arrangeHintLine(s,unlocked=[]){
@@ -395,7 +455,7 @@ export function layoutMoved(layout){
 function movedNames(layout){
   const names=[];
   if(!layout)return names;
-  const label={plant:'绿植',lantern:'灯笼',stool:'小凳',planter:'花箱',signlet:'小牌'};
+  const label={plant:'绿植',lantern:'灯笼',stool:'小凳',planter:'花箱',signlet:'小牌',curtain:'门帘',string:'灯串'};
   for(const k of LAYOUT_KEYS){
     const p=layout[k];
     if(p&&(Math.abs(p.x||0)>0.05||Math.abs(p.z||0)>0.05))names.push(label[k]);
@@ -449,7 +509,9 @@ export const LOOK_STEPS=Object.freeze([
   {id:'glow',units:20,sales:12000,line:'灯火更暖了，整条巷口都亮堂了一些。'},
   {id:'curtain',units:24,sales:14400,line:'檐下多了一幅门帘，小铺看起来天天都开着。'},
   {id:'string',units:32,sales:19200,line:'巷口挂上了一串小灯，走过来就能看见这家店。'},
-  {id:'stoop',units:45,sales:27000,line:'店前多了两级石阶和一盏常亮的门灯，更像自己的地方了。'}
+  {id:'stoop',units:45,sales:27000,line:'店前多了两级石阶和一盏常亮的门灯，更像自己的地方了。'},
+  {id:'tableset',units:60,sales:36000,line:'店门多摆了一套小桌椅，还挂上了手写菜牌，更像天天开着的铺子。'},
+  {id:'lanelife',units:80,sales:48000,line:'巷口对面窗里亮起暖灯，路边多了一棵小树和一条石凳，这条巷更有人气了。'}
 ]);
 
 export function shopLooks(e={}){
