@@ -113,6 +113,11 @@ export function validRegulars(r){
   if(r.layoutRemarkSig!=null&&(typeof r.layoutRemarkSig!=='string'||r.layoutRemarkSig.length>200))return false;
   if(r.gossipAt!=null&&(!Number.isSafeInteger(r.gossipAt)||r.gossipAt<0))return false;
   if(r.streetReturns!=null&&(!Number.isSafeInteger(r.streetReturns)||r.streetReturns<0||r.streetReturns>1e6))return false;
+  if(r.fame!=null&&r.fame!==''&&r.fame!=='tea'&&r.fame!=='cake')return false;
+  if(r.trace!=null){
+    if(typeof r.trace!=='object'||Array.isArray(r.trace))return false;
+  }
+  if(r.unlockLinger!=null&&(!Number.isFinite(r.unlockLinger)||r.unlockLinger<0||r.unlockLinger>30))return false;
   return true;
 }
 
@@ -226,11 +231,11 @@ export function isPraise(line){
 }
 
 export function isMemoryLine(line){
-  return /第一次来|过一会儿再来坐坐|又来了，还念着|又来了，记得上回|还点上回|慕名来尝|留下一张纸条|来过一趟|不在店里的时候|换了位置|更像你自己的小店|来找过你/.test(String(line||''));
+  return /第一次来|过一会儿再来坐坐|又来了，还念着|又来了，记得上回|还点上回|慕名来尝|留下一张纸条|来过一趟|不在店里的时候|换了位置|更像你自己的小店|来找过你|坐了一会儿|这篮又成交了|看店没开|张望了一会儿|认成卖|就认你们家/.test(String(line||''));
 }
 
 export function isBannerLine(line){
-  return isPraise(line)||isMemoryLine(line)||/绿植|灯笼|小凳|热气也更足|连续招待|新绿植|慕名|纸条|做好了|换了位置|来找过你/.test(String(line||''));
+  return isPraise(line)||isMemoryLine(line)||/绿植|灯笼|小凳|热气也更足|连续招待|新绿植|慕名|纸条|做好了|换了位置|来找过你|花箱|小牌|灯火更暖|认成卖|就认你们家|坐了一会儿|这篮又成交/.test(String(line||''));
 }
 
 export function salePraise(order){
@@ -264,7 +269,11 @@ export function rememberSale(s,order){
   mem.comingBack=true;
   mem.backIn=9;
   const events=[praise];
-  if(order.repeat)events.push(nameRemembered(g,order));
+  if(order.repeat){
+    events.push(nameRemembered(g,order));
+    const sig=signatureLine(s,order);
+    if(sig)events.push(sig);
+  }
   if(r.sessionStreak>=2&&s.market?.active)events.push('已经连续招待了 '+r.sessionStreak+' 位街坊。');
   return events;
 }
@@ -296,12 +305,56 @@ export function composeVisitNote(s,{sold=0}={}){
   const r=ensureRegulars(s);
   const due=REGULARS.find(g=>r.guests[g.id]?.comingBack&&(r.guests[g.id].backIn||0)<=0);
   const friend=due||REGULARS.find(g=>(r.guests[g.id]?.visits||0)>0)||null;
-  if(!friend)return '';
+  const stool=!!shopLooks(s.economy||{}).stool;
+  const extra=sold>1?('这篮又成交了'+sold+' 份。'):'';
+  if(!friend){
+    if((s.economy?.units||0)<1)return '';
+    if(sold>0)return '不在店里的时候，有街坊来过，买走了茶点，还留下一张纸条。'+extra;
+    return '有街坊在门口停过，看店没开，又走了。';
+  }
   const last=r.guests[friend.id]?.lastProduct;
   const drink=last==='cake'?'米饼':last==='tea'?'清茶':'茶点';
-  if(sold>0)return '不在店里的时候，'+friend.name+'来过，买走了'+drink+'，还留下一张纸条。';
+  if(sold>0){
+    if(stool)return '不在店里的时候，'+friend.name+'来过，在小凳边买走了'+drink+'，还留下一张纸条。'+extra;
+    return '不在店里的时候，'+friend.name+'来过，买走了'+drink+'，还留下一张纸条。'+extra;
+  }
   const miss=last?('还想再喝上回那份'+drink+'。'):'下次再来坐坐。';
-  return friend.name+'来过一趟，看你不在，留下一张纸条：'+miss;
+  if(stool)return friend.name+'来过一趟，在小凳上坐了一会儿，看你不在，留下一张纸条：'+miss;
+  return friend.name+'来过一趟，在门口张望了一会儿，又走了，留下一张纸条：'+miss;
+}
+
+export function shopFame(s){
+  const tea=s?.market?.tea||0,cake=s?.market?.cake||0;
+  if(tea>=3&&tea>=cake+2)return 'tea';
+  if(cake>=3&&cake>=tea+2)return 'cake';
+  if(tea>=3&&tea>cake)return 'tea';
+  if(cake>=3&&cake>tea)return 'cake';
+  return '';
+}
+
+export function rememberFame(s){
+  const kind=shopFame(s);
+  if(!kind)return '';
+  const r=ensureRegulars(s);
+  if(r.fame===kind)return '';
+  r.fame=kind;
+  const drink=kind==='cake'?'米饼':'清茶';
+  return '巷里渐渐把这儿认成卖'+drink+'的那家。';
+}
+
+export function signatureLine(s,order){
+  if(!order?.repeat||order.fan||order.guestId==='fan')return '';
+  const kind=shopFame(s)||ensureRegulars(s).fame||'';
+  if(!kind||order.product!==kind)return '';
+  const name=order.guestName||regularById(order.guestId)?.name||'街坊';
+  const drink=kind==='cake'?'米饼':'清茶';
+  return name+'说，就认你们家这'+drink+'。';
+}
+
+export function visitTraceFrom(s,{sold=0,note=''}={}){
+  const looks=shopLooks(s.economy||{});
+  if(!note&&sold<=0)return null;
+  return {note:!!note,sat:!!looks.stool,sale:sold>0};
 }
 
 export function stampSaved(s,now=Date.now()){
@@ -364,7 +417,10 @@ export const LOOK_STEPS=Object.freeze([
   {id:'plant',units:1,sales:600,line:'店门口多了一盆绿植，是这笔生意换来的。'},
   {id:'lantern',units:2,sales:1200,line:'门头亮起一盏灯笼，小店暖了一些。'},
   {id:'stool',units:3,sales:1800,line:'店前多了一张熟客爱坐的小凳。'},
-  {id:'warmth',units:5,sales:3000,line:'门头更暖了，茶桌热气也更足。'}
+  {id:'warmth',units:5,sales:3000,line:'门头更暖了，茶桌热气也更足。'},
+  {id:'planter',units:8,sales:4800,line:'门口多了一排花箱，路过都能闻到茶香。'},
+  {id:'signlet',units:12,sales:7200,line:'门前挂上了手写小牌，更像常开的铺子。'},
+  {id:'glow',units:20,sales:12000,line:'灯火更暖了，整条巷口都亮堂了一些。'}
 ]);
 
 export function shopLooks(e={}){
