@@ -1,4 +1,5 @@
 // Local fictional NPC visit. No financial/inventory mutation or clock/offline rewards.
+// Offline stall sales and revisit notes are settled in market/model applyRevisit, never in this local visit.
 export const CAT_SCALE=1.3;export const CAT_SPOTS={wait:[450,500],box:[650,485],ball:[760,500]};
 export function previousVisit(c){return c?.history?.findLast(h=>h.visit<c.visits)||null;}
 export const entryDuration=c=>previousVisit(c)?9:4;

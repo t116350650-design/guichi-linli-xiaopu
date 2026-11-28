@@ -1,4 +1,6 @@
 // Named neighborhood regulars and earned shop looks. No new currency, tasks, or shop UI.
+// G30: layout offsets, revisit notes and last-drink / 慕名 hooks live here.
+// Offline money/stock changes must go through market tick + economy settle, never ad hoc.
 import {money} from './economy.js';
 
 export const STREET_PRAISE=['这杯清茶真暖','下次还来坐坐','米饼刚出炉一样香'];
@@ -9,6 +11,8 @@ export const REGULARS=Object.freeze([
   {id:'chen',name:'陈叔',prefer:'tea',shirt:2}
 ]);
 
+export const FAN_GUEST=Object.freeze({id:'fan',name:'慕名的街坊',prefer:null,shirt:3});
+
 const IDS=new Set(REGULARS.map(g=>g.id));
 const productName=k=>k==='tea'?'清茶':'米饼';
 
@@ -16,8 +20,67 @@ export function regularById(id){
   return REGULARS.find(g=>g.id===id)||null;
 }
 
+export const LAYOUT_KEYS=Object.freeze(['plant','lantern','stool']);
+export const LAYOUT_RANGE=Object.freeze({plant:{x:1.8,z:1.4},lantern:{x:1.2,z:1.0},stool:{x:1.6,z:1.2}});
+export const LAYOUT_SLOTS=Object.freeze({
+  plant:Object.freeze([{x:0,z:0},{x:1.2,z:0.3},{x:-1.1,z:0.5},{x:0.5,z:-0.9}]),
+  lantern:Object.freeze([{x:0,z:0},{x:0.7,z:0.2},{x:-0.6,z:0.3},{x:0.4,z:-0.5}]),
+  stool:Object.freeze([{x:0,z:0},{x:1.0,z:0.2},{x:-0.9,z:0.6},{x:0.3,z:-0.8}])
+});
+
+export function freshLayout(){
+  return {plant:{x:0,z:0},lantern:{x:0,z:0},stool:{x:0,z:0}};
+}
+
+export function validLayout(v){
+  if(v==null||v===undefined)return true;
+  if(typeof v!=='object'||Array.isArray(v))return false;
+  for(const k of LAYOUT_KEYS){
+    if(v[k]==null)continue;
+    const p=v[k],r=LAYOUT_RANGE[k];
+    if(!p||typeof p!=='object'||!Number.isFinite(p.x)||!Number.isFinite(p.z))return false;
+    if(Math.abs(p.x)>r.x+1e-6||Math.abs(p.z)>r.z+1e-6)return false;
+  }
+  return true;
+}
+
+export function clampLayout(kind,x,z){
+  const r=LAYOUT_RANGE[kind]||LAYOUT_RANGE.plant;
+  return {x:Math.max(-r.x,Math.min(r.x,x)),z:Math.max(-r.z,Math.min(r.z,z))};
+}
+
+export function cycleLayout(kind,cur={x:0,z:0}){
+  const slots=LAYOUT_SLOTS[kind]||LAYOUT_SLOTS.plant;
+  const x=cur?.x||0,z=cur?.z||0;
+  let i=slots.findIndex(s=>Math.hypot(s.x-x,s.z-z)<0.15);
+  if(i<0)i=0;
+  const next=slots[(i+1)%slots.length];
+  return {x:next.x,z:next.z};
+}
+
+export function moveLayout(layout,kind,x,z){
+  const next=freshLayout();
+  if(layout&&typeof layout==='object'){
+    for(const k of LAYOUT_KEYS){
+      if(layout[k]&&Number.isFinite(layout[k].x)&&Number.isFinite(layout[k].z))next[k]={x:layout[k].x,z:layout[k].z};
+    }
+  }
+  if(LAYOUT_KEYS.includes(kind))next[kind]=clampLayout(kind,x,z);
+  return next;
+}
+
+function validMade(v){
+  if(v==null||v===undefined)return true;
+  if(typeof v!=='object'||Array.isArray(v))return false;
+  for(const k of ['tea','cake']){
+    if(v[k]==null)continue;
+    if(!Number.isSafeInteger(v[k])||v[k]<0||v[k]>1e6)return false;
+  }
+  return true;
+}
+
 export function freshRegulars(){
-  return {guests:{},lastId:null,streak:0,sessionStreak:0,lastUnlock:''};
+  return {guests:{},lastId:null,streak:0,sessionStreak:0,lastUnlock:'',made:{tea:0,cake:0}};
 }
 
 function guestMem(r,id){
@@ -38,21 +101,50 @@ export function validRegulars(r){
     if(g.lastPraise!=null&&(typeof g.lastPraise!=='string'||g.lastPraise.length>40))return false;
     if(typeof g.comingBack!=='boolean'||!Number.isFinite(g.backIn)||g.backIn<0||g.backIn>120)return false;
   }
+  if(r.savedAt!=null&&(!Number.isSafeInteger(r.savedAt)||r.savedAt<0))return false;
+  if(r.noteAt!=null&&(!Number.isSafeInteger(r.noteAt)||r.noteAt<0))return false;
+  if(r.note!=null&&(typeof r.note!=='string'||r.note.length>120))return false;
+  if(r.made!=null&&!validMade(r.made))return false;
+  if(r.layout!=null&&!validLayout(r.layout))return false;
+  if(r.fanCool!=null&&(!Number.isFinite(r.fanCool)||r.fanCool<0||r.fanCool>600))return false;
+  if(r.fanAt!=null&&(!Number.isSafeInteger(r.fanAt)||r.fanAt<0||r.fanAt>1e6))return false;
   return true;
 }
 
 export function ensureRegulars(s){
   if(!validRegulars(s.regulars))s.regulars=freshRegulars();
   if(!s.regulars)s.regulars=freshRegulars();
-  return s.regulars;
+  const r=s.regulars;
+  if(!r.made)r.made={tea:0,cake:0};
+  if(r.made.tea==null)r.made.tea=0;
+  if(r.made.cake==null)r.made.cake=0;
+  return r;
 }
 
-export function tickReturns(s,dt){
+export function noteCraft(s,product){
+  if(product!=='tea'&&product!=='cake')return;
   const r=ensureRegulars(s);
-  dt=Math.max(0,Math.min(.2,dt));
+  r.made[product]=(r.made[product]||0)+1;
+}
+
+export function favoriteProduct(s){
+  const r=ensureRegulars(s),made=r.made||{tea:0,cake:0};
+  if(made.tea>=3&&made.tea>=(made.cake||0)*2)return 'tea';
+  if(made.cake>=3&&made.cake>=(made.tea||0)*2)return 'cake';
+  return null;
+}
+
+export function advanceReturns(s,elapsed){
+  const r=ensureRegulars(s);
+  const dt=Math.max(0,elapsed);
   for(const g of Object.values(r.guests)){
     if(g.comingBack&&g.backIn>0)g.backIn=Math.max(0,g.backIn-dt);
   }
+  if(r.fanCool>0)r.fanCool=Math.max(0,r.fanCool-dt);
+}
+
+export function tickReturns(s,dt){
+  advanceReturns(s,Math.max(0,Math.min(.2,dt)));
 }
 
 function dueGuest(s,available){
@@ -77,8 +169,18 @@ function nextFresh(s){
 export function pickRegular(s,stockOf){
   const due=dueGuest(s,g=>stockOf(g.prefer)>0)||dueGuest(s,g=>stockOf('tea')>0||stockOf('cake')>0);
   if(due){
-    const prefer=stockOf(due.prefer)>0?due.prefer:['tea','cake'].find(k=>stockOf(k)>0);
+    const mem=ensureRegulars(s).guests[due.id];
+    const last=mem?.lastProduct;
+    const prefer=(last&&stockOf(last)>0)?last:(stockOf(due.prefer)>0?due.prefer:['tea','cake'].find(k=>stockOf(k)>0));
     return {guest:due,product:prefer,returning:true};
+  }
+  const r=ensureRegulars(s);
+  const fav=favoriteProduct(s);
+  const total=(r.made?.tea||0)+(r.made?.cake||0);
+  if(fav&&stockOf(fav)>0&&(r.fanCool||0)<=0&&total>=3&&total%3===0&&(r.fanAt||0)<total){
+    r.fanAt=total;
+    r.fanCool=24;
+    return {guest:{...FAN_GUEST,prefer:fav},product:fav,returning:false,fan:true};
   }
   const guest=nextFresh(s);
   const prefer=stockOf(guest.prefer)>0?guest.prefer:['tea','cake'].find(k=>stockOf(k)>0);
@@ -86,8 +188,19 @@ export function pickRegular(s,stockOf){
 }
 
 export function attachRegular(order,s,picked){
+  const g=picked.guest;
+  if(picked.fan||g?.id==='fan'){
+    order.guestId='fan';
+    order.guestName=FAN_GUEST.name;
+    order.shirt=FAN_GUEST.shirt;
+    order.repeat=false;
+    order.fan=true;
+    order.previous=null;
+    order.previousPraise=null;
+    return order;
+  }
   const r=ensureRegulars(s);
-  const g=picked.guest,mem=guestMem(r,g.id);
+  const mem=guestMem(r,g.id);
   order.guestId=g.id;
   order.guestName=g.name;
   order.shirt=g.shirt;
@@ -105,11 +218,11 @@ export function isPraise(line){
 }
 
 export function isMemoryLine(line){
-  return /第一次来|过一会儿再来坐坐|又来了，还念着|又来了，记得上回/.test(String(line||''));
+  return /第一次来|过一会儿再来坐坐|又来了，还念着|又来了，记得上回|还点上回|慕名来尝|留下一张纸条|来过一趟|不在店里的时候/.test(String(line||''));
 }
 
 export function isBannerLine(line){
-  return isPraise(line)||isMemoryLine(line)||/绿植|灯笼|小凳|热气也更足|连续招待|新绿植/.test(String(line||''));
+  return isPraise(line)||isMemoryLine(line)||/绿植|灯笼|小凳|热气也更足|连续招待|新绿植|慕名|纸条|做好了/.test(String(line||''));
 }
 
 export function salePraise(order){
@@ -120,8 +233,10 @@ export function salePraise(order){
 
 export function arrivalLine(order){
   const name=order.guestName||'街坊',item=productName(order.previous||order.product);
+  if(order.fan)return '街上新来一位客人，说是听说这里的'+productName(order.product)+'不错，慕名来尝。';
   if(order.repeat){
     if(order.previousPraise)return name+'又来了，还念着上回说的「'+order.previousPraise+'」，要一份'+productName(order.product)+'。';
+    if(order.previous&&order.previous===order.product)return name+'又来了，还点上回那份'+item+'。';
     return name+'又来了，记得上回的'+item+'。';
   }
   return '街坊'+name+'第一次来尝你的手艺。';
@@ -129,7 +244,9 @@ export function arrivalLine(order){
 
 export function rememberSale(s,order){
   if(!order?.guestId)return [];
-  const r=ensureRegulars(s),g=regularById(order.guestId),mem=guestMem(r,g.id);
+  const g=regularById(order.guestId);
+  if(!g)return [salePraise(order)];
+  const r=ensureRegulars(s),mem=guestMem(r,g.id);
   const praise=salePraise(order);
   mem.visits++;
   mem.lastProduct=order.product;
@@ -165,6 +282,22 @@ export function expectedReturn(s){
     if(mem?.comingBack)return g;
   }
   return null;
+}
+
+export function composeVisitNote(s,{sold=0}={}){
+  const r=ensureRegulars(s);
+  const due=REGULARS.find(g=>r.guests[g.id]?.comingBack&&(r.guests[g.id].backIn||0)<=0);
+  const friend=due||REGULARS.find(g=>(r.guests[g.id]?.visits||0)>0)||null;
+  if(!friend)return '';
+  const last=r.guests[friend.id]?.lastProduct;
+  const drink=last==='cake'?'米饼':last==='tea'?'清茶':'茶点';
+  if(sold>0)return '不在店里的时候，'+friend.name+'来过，买走了'+drink+'，还留下一张纸条。';
+  const miss=last?('还想再喝上回那份'+drink+'。'):'下次再来坐坐。';
+  return friend.name+'来过一趟，看你不在，留下一张纸条：'+miss;
+}
+
+export function stampSaved(s,now=Date.now()){
+  ensureRegulars(s).savedAt=now;
 }
 
 export const LOOK_STEPS=Object.freeze([

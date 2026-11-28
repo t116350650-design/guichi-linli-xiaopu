@@ -1,9 +1,9 @@
-import {freshMarket,validMarket,packMarket,startMarket,closeMarket} from './market.js';
+import {freshMarket,validMarket,packMarket,startMarket,closeMarket,tickMarketElapsed,marketCount} from './market.js';
 import {freshCat,validCat,chooseCat,advanceCat} from './neighbor.js';
 import {cleanShopName} from './keepsake.js';
 import {FACINGS} from './orientation.js';
 import {newVisit,advanceVisit,visitVisual,validVisit} from './visit.js';
-import {freshRegulars,validRegulars,tickReturns,pickRegular,attachRegular,arrivalLine,rememberSale,promiseReturn,lookUnlockLines} from './regulars.js';
+import {freshRegulars,validRegulars,tickReturns,pickRegular,attachRegular,arrivalLine,rememberSale,promiseReturn,lookUnlockLines ,noteCraft,composeVisitNote,ensureRegulars,advanceReturns} from './regulars.js';
 import {freshEconomy,purchase,upgrade,buyFlowerStand,validateEconomy,inventoryValue} from './economy.js';
 export const SAVE_KEY='guichi-neighborhood:g18:shop:20261124:v1';
 export const PRODUCTS={tea:{name:'桂花清茶',short:'清茶',material:'leaf',cost:2,yield:3,duration:2.4,color:'#6f8972'},cake:{name:'米香小饼',short:'米饼',material:'rice',cost:3,yield:3,duration:3.5,color:'#ce924e'}};
@@ -62,9 +62,12 @@ export function act(s,type,arg){
  if(type==='decor'&&['plants','reading','lanterns'].includes(arg)){s.decor=arg;return '布置已更新，随时可以换一种';}
  return '';
 }
+export function completeCraft(s,events){if(!s.craft||s.craft.elapsed<PRODUCTS[s.craft.product].duration)return;const k=s.craft.product,auto=s.craft.autoShelf,toMarket=s.craft.marketPack;s.stock[k]+=PRODUCTS[k].yield;s.craft=null;noteCraft(s,k);if(toMarket){events.push(packMarket(s,k));}else if(auto&&s.shelf[k]<3){s.stock[k]--;s.shelf[k]++;events.push(PRODUCTS[k].name+'做好并上架 1 份，其余成品留在库存。');}else events.push(PRODUCTS[k].name+'做好了，得到 3 份'+(auto?'；货架已备好，成品全部保留。':''));}
+export function tickCraftOnly(s,dt){const events=[];dt=Math.max(0,Math.min(dt,.1));if(s.craft){s.craft.elapsed+=dt;completeCraft(s,events);}return events;}
+export function applyRevisit(s,now=Date.now(),date=()=>new Date().toLocaleString('zh-CN')){const r=ensureRegulars(s);const prev=r.savedAt;r.savedAt=now;if(!prev||!Number.isFinite(prev)||now-prev<8000)return [];const elapsed=Math.max(0,(now-prev)/1000);const events=[];if(s.craft){let left=Math.min(elapsed,30);while(left>0&&s.craft){const step=Math.min(.1,left);events.push(...tickCraftOnly(s,step));left-=step;}}advanceReturns(s,elapsed);const startSold=s.market?.sessionSold||0;if(s.market?.active&&(marketCount(s)||s.market.order))events.push(...tickMarketElapsed(s,elapsed,date,2,90));const sold=(s.market?.sessionSold||0)-startSold;const note=composeVisitNote(s,{sold,elapsed});if(note&&(sold>0||now-(r.noteAt||0)>20000)){r.note=note;r.noteAt=now;events.unshift(note);}return events;}
 export function tick(s,dt,date=()=>new Date().toLocaleString('zh-CN')){
  const events=[];dt=Math.max(0,Math.min(dt,.1));
- if(s.craft){s.craft.elapsed+=dt;if(s.craft.elapsed>=PRODUCTS[s.craft.product].duration){const k=s.craft.product,auto=s.craft.autoShelf,toMarket=s.craft.marketPack;s.stock[k]+=PRODUCTS[k].yield;s.craft=null;if(toMarket){events.push(packMarket(s,k));}else if(auto&&s.shelf[k]<3){s.stock[k]--;s.shelf[k]++;events.push(PRODUCTS[k].name+'做好并上架 1 份，其余成品留在库存。');}else events.push(PRODUCTS[k].name+'做好了，得到 3 份'+(auto?'；货架已备好，成品全部保留。':''));}}
+ if(s.craft){s.craft.elapsed+=dt;completeCraft(s,events);}
  tickReturns(s,dt);let hello=null;if(!s.order&&!s.market?.active&&!s.market?.cargo.tea&&!s.market?.cargo.cake){const picked=pickRegular(s,k=>s.shelf[k]||0);if(picked.product){s.order=attachRegular(newVisit(picked.product,s.served+1,s.reception),s,picked);hello=arrivalLine(s.order);}}
  const visiting=s.order,was=visiting?.delivered,beforeUnits=s.economy?.units||0,beforeSales=s.economy?.sales||0;events.push(...advanceVisit(s,dt,date));if(hello)events.unshift(hello);if(visiting&&!was&&visiting.delivered){const record=s.records[0];if(record&&visiting.guestName)record.guestName=visiting.guestName;events.push(...rememberSale(s,visiting));events.push(...lookUnlockLines({units:beforeUnits,sales:beforeSales},s.economy));}if(visiting&&!s.order){const bye=promiseReturn(s,visiting);if(bye)events.push(bye);}events.push(...advanceCat(s,dt));
  return events;
